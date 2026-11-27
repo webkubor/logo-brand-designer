@@ -284,7 +284,7 @@ def load_review_progress(project, label, root):
     return {"workflow": workflow, "current": current, "stages": records}
 
 
-def load_manifest(path, allow_app_studio=False):
+def load_manifest(path, allow_studio=False):
     require(path.stat().st_size <= MAX_FILE, "manifest 超过 8 MiB")
     manifest = json.loads(path.read_text(encoding="utf-8-sig"))
     require(isinstance(manifest, dict), "manifest 必须是 JSON 对象")
@@ -298,10 +298,12 @@ def load_manifest(path, allow_app_studio=False):
         require(ident not in seen, f"project id 重复：{ident}")
         seen.add(ident)
         progress = load_review_progress(project, ident, root)
-        app_only = allow_app_studio and progress and progress["workflow"] == "app" and not project.get("asset")
-        tokens = project.get("tokens", {} if app_only else None)
+        preview_only = (allow_studio and progress and
+                        (progress["workflow"] == "app" or progress["current"] == "audit") and
+                        project.get("asset") is None)
+        tokens = project.get("tokens", {} if preview_only else None)
         require(isinstance(tokens, dict), f"{ident}.tokens 必须是对象")
-        require(app_only or all(key in tokens for key in TOKEN_NAMES), f"{ident}.tokens 缺少必填 token")
+        require(preview_only or all(key in tokens for key in TOKEN_NAMES), f"{ident}.tokens 缺少必填 token")
         for key, value in tokens.items():
             require(isinstance(value, str) and (COLOR.fullmatch(value)
                     or (key == "background" and value == "transparent")),
@@ -310,9 +312,10 @@ def load_manifest(path, allow_app_studio=False):
         require(isinstance(token_sources, dict), f"{ident}.tokenSources 必须是对象")
         for key, value in token_sources.items():
             text(value, f"tokenSources.{key}")
-        assets = {"asset": None if app_only else load_asset(root, project.get("asset"), ident + ".asset")}
+        assets = {"asset": None if preview_only else load_asset(root, project.get("asset"), ident + ".asset")}
         for key in ("darkAsset", "oldAsset", "iconAsset", "iconDarkAsset"):
             assets[key] = load_asset(root, project[key], ident + "." + key) if project.get(key) is not None else None
+        require(not assets["darkAsset"] or assets["asset"], f"{ident}.darkAsset 需要 asset")
         require(not assets["iconDarkAsset"] or assets["iconAsset"], f"{ident}.iconDarkAsset 需要 iconAsset")
         old_label = project.get("oldAssetLabel")
         if old_label is not None:
@@ -360,6 +363,9 @@ const root = document.getElementById('projects');
 const bgButtons = [...document.querySelectorAll('[data-background]')];
 const sizeButtons = [...document.querySelectorAll('[data-size]')];
 const projectTabs = document.getElementById('project-tabs');
+const selection = document.getElementById('project-selection');
+const studioToolbar = document.querySelector('.studio-toolbar');
+let slide;
 let background = 'light', size = projectTabs ? 128 : 32;
 function el(tag, value, className) {
   const node = document.createElement(tag);
@@ -392,11 +398,22 @@ function assetTask(label, asset) {
     (asset.svg !== null ? '完整 SVG：\n' + asset.svg : '完整位图 data URI（不能替代最终 SVG）：\n' + asset.dataUri);
 }
 function fullTask(p, note) {
+  const progress = p.reviewProgress;
+  const stages = progress?.stages || [];
+  const brandArtwork = Boolean(p.assets.asset);
+  const app = progress?.workflow === 'app';
+  const stageDetails = stages.map(stage => [
+    stage.label + '：' + (stage.note || '未记录'),
+    stage.prototype ? '原型：' + stage.prototype : '',
+    stage.image ? '阶段截图：' + stage.image.path + '\nSHA-256: ' +
+      stage.image.sha256 + '\n图片 data URI：\n' + stage.image.dataUri : ''
+  ].filter(Boolean).join('\n'));
   return [
     p.reviewProgress?.workflow === 'app' ? '请依据以下资料继续应用设计，保留真实截图和验证记录。' :
       '请依据以下完整资料继续处理品牌标识，并保留离线评审页和真实截图。',
     '项目：' + p.name + ' (' + p.id + ')',
-    ...(p.reviewProgress ? p.reviewProgress.stages.map(stage => stage.label + '：' + (stage.note || '未记录')) : []),
+    ...(progress ? ['当前阶段：' + stages.find(stage => stage.id === progress.current).label] : []),
+    ...stageDetails,
     '先调用当次环境能力发现/工具帮助，再按授权选择工具及模型；不得把复制任务当成已调用。',
     '用户已给定/确认（仅来自 manifest.userDecisions；空白不代表批准）：\n' + (p.userDecisions.join('\n') || '未记录'),
     '建议（未获用户确认）：\n' + (p.recommendations.join('\n') || '未记录'),
@@ -408,8 +425,12 @@ function fullTask(p, note) {
     ...Object.entries(p.assets).map(([key, value]) => assetTask(key, value)),
     '结构检查：\n' + JSON.stringify(Object.fromEntries(Object.entries(p.assets).filter(([,a]) => a).map(([k,a]) => [k,a.validation])), null, 2),
     '验证边界：' + DATA.limitation,
-    '交付：token + 来源、理念、完整 SVG、review.html、manifest JSON；截图保存到交付目录 screenshots/。',
-    '真实渲染浅底 #FFFFFF / 深底 #0D1117 / 棋盘的 32px，查看 64/128px；若提供 iconAsset，另在宿主实际底色上核对 16/24px；说明实际测试范围、截图来源及未做项。',
+    app ? '交付：按已选应用阶段提供原型、截图或动效及验证记录。' :
+      '交付：记录本阶段素材、来源和实际验证。',
+    ...(brandArtwork ? [
+      '标识交付包括色值、理念、SVG 和 manifest。选择交互服务时附评审页。',
+      '真实渲染浅底 #FFFFFF / 深底 #0D1117 / 棋盘的 32px，查看 64/128px。有派生图标时，在宿主实际底色核对 16/24px。'
+    ] : []),
     '原始 manifest（相对路径以原 manifest 目录为根；上文已附实际素材）：\n' + JSON.stringify(DATA.manifest, null, 2)
   ].join('\n\n');
 }
@@ -431,7 +452,7 @@ async function copyTask(content, status, fallback) {
 const downloadBar = document.getElementById('downloads');
 downloadBar.append(jsonDownload('下载完整 JSON（含内嵌素材）', 'brand-review-bundle.json', DATA),
   jsonDownload('下载原 manifest', 'manifest.json', DATA.manifest));
-function progressView(progress) {
+function progressView(progress, onSelect) {
   const block = el('section', undefined, 'studio-progress');
   block.setAttribute('aria-label', '设计流程');
   const heading = el('h3', '设计流程', 'studio-progress-title');
@@ -465,6 +486,7 @@ function progressView(progress) {
       evidence.append(prototype);
     }
     evidence.hidden = !stage.image && !stage.prototype;
+    onSelect(stage.id);
   }
   nav.append(...allButtons);
   select(progress.stages.find(stage => stage.id === progress.current));
@@ -481,14 +503,14 @@ DATA.projects.forEach((p, index) => {
   const nextImg = el('img'); nextImg.alt = p.name + ' 新标识'; nextCanvas.append(nextImg);
   const caption = el('figcaption'); next.append(nextCanvas, caption);
   if (!projectTabs) grid.append(next);
-  let oldImg = null, oldCanvas = null;
+  let old = null, oldImg = null, oldCanvas = null;
   if (p.assets.oldAsset) {
-    const old = el('figure'); oldCanvas = el('div', undefined, 'canvas'); oldCanvas.dataset.bg = background;
+    old = el('figure'); oldCanvas = el('div', undefined, 'canvas'); oldCanvas.dataset.bg = background;
     oldImg = el('img'); oldImg.alt = p.name + ' 旧标识'; oldImg.src = p.assets.oldAsset.dataUri;
     oldCanvas.append(oldImg); old.append(oldCanvas, el('figcaption', p.oldAssetLabel || '旧图参考')); grid.append(old);
-  } else grid.append(el('p', '首次设计 / 未提供旧图', 'muted'));
-  if (projectTabs) grid.append(next);
-  if (p.assets.asset) section.append(grid);
+  } else if (p.assets.asset) grid.append(el('p', '首次设计 / 未提供旧图', 'muted'));
+  if (projectTabs && p.assets.asset) grid.append(next);
+  if (p.assets.asset || p.assets.oldAsset) section.append(grid);
   // the derived app icon: the slot a host renders at 16-24px, where a mark
   // that only works large has to be simplified rather than detailed
   if (p.assets.iconAsset) {
@@ -547,7 +569,24 @@ DATA.projects.forEach((p, index) => {
   section.append(label, note, button('复制完整任务（含实际素材）', () => copyTask(fullTask(p, note.value), status, fallback)), status, fallback);
   if (projectTabs) {
     section.classList.add('studio-project');
-    if (p.reviewProgress) projectId.after(progressView(p.reviewProgress));
+    if (p.reviewProgress) {
+      const {workflow, current} = p.reviewProgress;
+      projectId.after(progressView(p.reviewProgress, stage => {
+        const audit = workflow === 'brand' && stage === 'audit';
+        const review = workflow === 'brand' ? stage === current : stage === 'icon';
+        const showMarks = Boolean((audit && old) || (review && (p.assets.asset || old)));
+        grid.hidden = !showMarks;
+        next.hidden = audit;
+        section.classList.toggle('studio-show-controls', showMarks);
+        const iconRow = section.querySelector('.icon-row');
+        if (iconRow) iconRow.hidden = !review;
+        if (!section.hidden && section.isConnected) {
+          studioToolbar.hidden = !showMarks && !(review && p.assets.iconAsset);
+        }
+      }));
+    } else if (p.assets.asset || p.assets.oldAsset || p.assets.iconAsset) {
+      section.classList.add('studio-show-controls');
+    }
     const panelId = 'project-panel-' + index;
     section.id = panelId;
     section.setAttribute('role', 'tabpanel');
@@ -560,7 +599,8 @@ DATA.projects.forEach((p, index) => {
     const summary = p.rationale[0];
     if (summary) section.insertBefore(el('p', summary, 'studio-rationale'), info);
     projectId.hidden = true;
-    const tab = button(p.name, () => selectProject(index));
+    const tab = button(undefined, () => selectProject(index));
+    tab.append(el('span', p.name, 'studio-tab-name'));
     if (p.reviewProgress) {
       const stage = p.reviewProgress.stages.find(stage => stage.id === p.reviewProgress.current);
       tab.append(el('span', stage.label, 'studio-tab-stage'));
@@ -569,22 +609,46 @@ DATA.projects.forEach((p, index) => {
     tab.id = 'project-tab-' + index;
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', panelId);
-    if (p.assets.asset) {
-      const thumb = el('img'); thumb.alt = ''; thumb.src = p.assets.asset.dataUri;
+    const tabAsset = p.assets.asset || p.assets.oldAsset;
+    if (tabAsset) {
+      const thumb = el('img'); thumb.alt = ''; thumb.src = tabAsset.dataUri;
       tab.prepend(thumb);
     }
     projectTabs.append(tab);
   }
   root.append(section);
 });
+function moveSelection(tab, animate) {
+  const before = selection.getBoundingClientRect();
+  const from = selection.classList.contains('ready');
+  slide?.cancel();
+  const frame = selection.parentElement.getBoundingClientRect();
+  const target = tab.getBoundingClientRect();
+  selection.style.width = target.width + 'px';
+  selection.style.height = target.height + 'px';
+  selection.style.transform = `translate(${target.left - frame.left}px, ${target.top - frame.top}px)`;
+  selection.classList.add('ready');
+  if (!from || !animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const base = selection.style.transform;
+  const dx = before.left - target.left;
+  const dy = before.top - target.top;
+  const stretch = Math.abs(dx) > Math.abs(dy) ? 'scaleX(1.09)' : 'scaleY(1.09)';
+  slide = selection.animate([
+    {transform: `${base} translate(${dx}px,${dy}px) scale(${before.width / target.width}, ${before.height / target.height})`},
+    {transform: `${base} translate(${dx * .35}px,${dy * .35}px) ${stretch}`, offset:.55},
+    {transform: base}
+  ], {duration:320, easing:'cubic-bezier(.22,.75,.28,1)'});
+}
 function selectProject(index, focus = false) {
   [...projectTabs.children].forEach((tab, n) => {
     tab.setAttribute('aria-selected', String(n === index));
     tab.tabIndex = n === index ? 0 : -1;
     root.children[n].hidden = n !== index;
   });
-  const toolbar = document.querySelector('.studio-toolbar');
-  toolbar.hidden = !DATA.projects[index].assets.asset && !DATA.projects[index].assets.iconAsset;
+  const panel = root.children[index];
+  studioToolbar.hidden = !panel.classList.contains('studio-show-controls') &&
+    !panel.querySelector('.icon-row:not([hidden])');
+  moveSelection(projectTabs.children[index], true);
   if (focus) projectTabs.children[index].focus();
 }
 if (projectTabs) {
@@ -594,7 +658,9 @@ if (projectTabs) {
     if (current < 0) return;
     const destinations = {
       ArrowRight: (current + 1) % tabs.length,
+      ArrowDown: (current + 1) % tabs.length,
       ArrowLeft: (current + tabs.length - 1) % tabs.length,
+      ArrowUp: (current + tabs.length - 1) % tabs.length,
       Home: 0,
       End: tabs.length - 1
     };
@@ -603,16 +669,22 @@ if (projectTabs) {
     selectProject(destinations[event.key], true);
   });
   selectProject(0);
+  window.addEventListener('resize', () => {
+    const selected = projectTabs.querySelector('[aria-selected="true"]');
+    if (selected) moveSelection(selected, false);
+  });
 }
 function refresh() {
   views.forEach(v => {
     const dark = background === 'dark' && v.p.assets.darkAsset;
     const asset = dark || v.p.assets.asset;
-    if (!asset && !v.iconImg) return;
-    if (asset) v.nextImg.src = asset.dataUri;
-    v.nextImg.width = v.nextImg.height = size;
-    v.nextImg.style.width = v.nextImg.style.height = size + 'px'; v.nextCanvas.dataset.bg = background;
-    v.caption.textContent = (projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本')) + ' · ' + size + 'px';
+    if (asset) {
+      v.nextImg.src = asset.dataUri;
+      v.nextImg.width = v.nextImg.height = size;
+      v.nextImg.style.width = v.nextImg.style.height = size + 'px';
+      v.nextCanvas.dataset.bg = background;
+      v.caption.textContent = (projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本')) + ' · ' + size + 'px';
+    }
     if (v.oldImg) {v.oldImg.style.width = v.oldImg.style.height = size + 'px'; v.oldCanvas.dataset.bg = background;}
     if (v.iconImg) {
       const icon = background === 'dark' && v.p.assets.iconDarkAsset || v.p.assets.iconAsset;
@@ -674,7 +746,7 @@ def main(argv=None):
         require(output.suffix.lower() == ".html", "--out 必须为 .html")
         require(not args.out.is_symlink(), "--out 不允许符号链接")
         require(output != manifest_path, "不能覆盖 manifest")
-        data = load_manifest(manifest_path, allow_app_studio=args.layout == "studio")
+        data = load_manifest(manifest_path, allow_studio=args.layout == "studio")
         protected = {local_path(manifest_path.parent, asset["path"], "asset")
                      for project in data["projects"] for asset in project["assets"].values() if asset}
         protected.update(local_path(manifest_path.parent, source["value"], "source")

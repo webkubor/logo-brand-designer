@@ -101,6 +101,20 @@ class ReviewCliTests(unittest.TestCase):
         result = self.generate(layout="studio")
         self.assertEqual(result.returncode, 1, result.stderr)
 
+    def test_brand_audit_can_show_only_the_current_asset(self):
+        self.project.pop("asset")
+        self.project.pop("tokens")
+        self.project.update(oldAsset="mark.svg", oldAssetLabel="现在使用")
+        self.project["reviewProgress"] = {"current": "audit", "include": ["audit"]}
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        _, _, data = self.bundle()
+        record = data["projects"][0]
+        self.assertIsNone(record["assets"]["asset"])
+        self.assertEqual(record["assets"]["oldAsset"]["filename"], "mark.svg")
+        self.assertEqual(record["oldAssetLabel"], "现在使用")
+        self.assertEqual(record["reviewProgress"]["current"], "audit")
+
     def test_first_design_without_old_or_dark_assets(self):
         self.project.update({
             "rationale": ["本次建议：以圆形表达聚合。"],
