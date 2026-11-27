@@ -115,6 +115,32 @@ class ReviewCliTests(unittest.TestCase):
         self.assertEqual(record["oldAssetLabel"], "现在使用")
         self.assertEqual(record["reviewProgress"]["current"], "audit")
 
+    def test_studio_embeds_shape_options_separately_from_current_draft(self):
+        option_path = self.delivery / "alternate.svg"
+        option_path.write_text(svg('<rect x="64" y="64" width="128" height="128"/>'), encoding="utf-8")
+        self.project["reviewProgress"] = {
+            "current": "shape", "decision": "圆形",
+            "shapeOptions": [{"name": "方形", "asset": "alternate.svg", "note": "保留直角。"}],
+        }
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page, _, data = self.bundle()
+        self.assertIn('id="studio-overview"', page)
+        project = data["projects"][0]
+        progress = project["reviewProgress"]
+        self.assertEqual(progress["decision"], "圆形")
+        option, = progress["shapeOptions"]
+        self.assertEqual(option["name"], "方形")
+        self.assertEqual(option["note"], "保留直角。")
+        self.assertEqual(option["asset"]["sha256"], hashlib.sha256(option_path.read_bytes()).hexdigest())
+        self.assertNotEqual(project["assets"]["asset"]["sha256"], option["asset"]["sha256"])
+
+        progress = self.project["reviewProgress"]
+        progress["shapeOptions"][0]["name"] = progress["decision"]
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("方案名重复", result.stderr)
+
     def test_first_design_without_old_or_dark_assets(self):
         self.project.update({
             "rationale": ["本次建议：以圆形表达聚合。"],

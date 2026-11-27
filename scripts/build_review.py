@@ -286,7 +286,21 @@ def load_review_progress(project, label, root):
         require(workflow == "brand" and current in {"shape", "color"},
                 f"{label}.reviewProgress.decision 仅用于轮廓或配色评审")
         decision = text(decision, f"{label}.reviewProgress.decision")
-    return {"workflow": workflow, "current": current, "stages": records, "decision": decision}
+    shapes = progress.get("shapeOptions", [])
+    require(isinstance(shapes, list), f"{label}.reviewProgress.shapeOptions 必须是数组")
+    require(not shapes or (workflow == "brand" and current == "shape" and decision),
+            f"{label}.reviewProgress.shapeOptions 需要当前轮廓评审及本轮建议")
+    options, names = [], {decision}
+    for index, item in enumerate(shapes):
+        field = f"{label}.reviewProgress.shapeOptions[{index}]"
+        require(isinstance(item, dict), f"{field} 必须是对象")
+        name = text(item.get("name"), f"{field}.name")
+        require(name not in names, f"{field}.name 方案名重复：{name}")
+        names.add(name)
+        options.append({"name": name, "note": text(item.get("note"), f"{field}.note"),
+                        "asset": load_asset(root, item.get("asset"), f"{field}.asset")})
+    return {"workflow": workflow, "current": current, "stages": records, "decision": decision,
+            "shapeOptions": options}
 
 
 def load_manifest(path, allow_studio=False):
@@ -370,6 +384,11 @@ const sizeButtons = [...document.querySelectorAll('[data-size]')];
 const projectTabs = document.getElementById('project-tabs');
 const selection = document.getElementById('project-selection');
 const studioToolbar = document.querySelector('.studio-toolbar');
+const studioOverview = document.getElementById('studio-overview');
+const studioGallery = document.getElementById('studio-gallery');
+const studioDesk = document.querySelector('.studio-desk');
+const studioPath = document.querySelector('.studio-path');
+const shapeDetail = document.getElementById('studio-shape-detail');
 let slide;
 let background = 'light', size = projectTabs ? 128 : 32;
 function el(tag, value, className) {
@@ -707,7 +726,7 @@ DATA.projects.forEach((p, index) => {
     const summary = p.rationale[0];
     if (summary && !decision) section.insertBefore(el('p', summary, 'studio-rationale'), info);
     projectId.hidden = true;
-    const tab = button(undefined, () => selectProject(index));
+    const tab = button(undefined, () => openProject(index));
     tab.append(el('span', p.name, 'studio-tab-name'));
     if (p.reviewProgress) {
       const stage = p.reviewProgress.stages.find(stage => stage.id === p.reviewProgress.current);
@@ -761,6 +780,101 @@ function selectProject(index, focus = false) {
   moveSelection(projectTabs.children[index], true);
   if (focus) projectTabs.children[index].focus();
 }
+function projectRoute(index) { return '#project-' + (index + 1); }
+function openProject(index, fromKeyboard = false) {
+  if (fromKeyboard) {
+    history.replaceState(null, '', projectRoute(index));
+    selectProject(index, true);
+  } else {
+    location.hash = projectRoute(index);
+  }
+}
+function galleryCard(route, asset, title, badge) {
+  const card = el('a', undefined, 'studio-gallery-card');
+  card.href = route;
+  if (asset) {
+    const art = el('div', undefined, 'studio-gallery-art');
+    const preview = el('img');
+    preview.alt = '';
+    preview.src = asset.dataUri;
+    art.append(preview);
+    card.append(art);
+  }
+  const label = el('span', title, 'studio-gallery-label');
+  if (badge) label.append(el('span', badge, 'studio-gallery-badge'));
+  card.append(label);
+  return card;
+}
+function buildGallery() {
+  if (DATA.projects.every(p => p.reviewProgress?.current === 'shape')) {
+    studioOverview.querySelector('h2').textContent = '形态方案';
+  }
+  DATA.projects.forEach((p, index) => {
+    const group = el('section', undefined, 'studio-gallery-group');
+    const heading = el('h3', p.name);
+    const progress = p.reviewProgress;
+    const stage = progress?.stages.find(item => item.id === progress.current);
+    const options = progress?.shapeOptions || [];
+    const {asset, oldAsset, iconAsset} = p.assets;
+    const preview = progress?.workflow === 'app' ? stage?.image || (stage?.id === 'icon' ? iconAsset || asset : null) :
+      stage?.id === 'audit' ? oldAsset : asset || oldAsset;
+    const primary = galleryCard(projectRoute(index), preview, progress?.decision || '查看详情',
+      options.length ? '本轮建议' : stage?.label);
+    primary.classList.add('studio-gallery-featured');
+    group.append(heading, primary);
+    if (options.length) {
+      const grid = el('div', undefined, 'studio-gallery-options');
+      options.forEach((option, optionIndex) => {
+        const route = '#shape-' + (index + 1) + '-' + (optionIndex + 1);
+        grid.append(galleryCard(route, option.asset, option.name));
+      });
+      group.append(grid);
+    }
+    studioGallery.append(group);
+  });
+}
+function showShape(project, option) {
+  const heading = el('h2', option.name);
+  heading.tabIndex = -1;
+  const preview = el('figure', undefined, 'studio-shape-preview');
+  [128, 24].forEach(size => {
+    const image = el('img');
+    image.alt = option.name + ' ' + size + 'px';
+    image.src = option.asset.dataUri;
+    image.width = image.height = size;
+    preview.append(image);
+  });
+  preview.append(el('figcaption', '轮廓预览 · 128px / 24px'));
+  shapeDetail.replaceChildren(el('p', project.name + ' · 探索稿', 'studio-shape-status'),
+    heading, preview, el('p', option.note, 'studio-shape-note'));
+}
+function renderStudioRoute(previousHash) {
+  const hash = location.hash;
+  const projectRouteMatch = /^#project-(\d+)$/.exec(hash);
+  const shapeRouteMatch = /^#shape-(\d+)-(\d+)$/.exec(hash);
+  const match = projectRouteMatch || shapeRouteMatch;
+  const index = match ? Number(match[1]) - 1 : -1;
+  const project = DATA.projects[index];
+  const option = shapeRouteMatch && project?.reviewProgress?.shapeOptions[Number(shapeRouteMatch[2]) - 1];
+  const projectOpen = Boolean(projectRouteMatch && project);
+  const detailOpen = projectOpen || Boolean(option);
+  studioOverview.hidden = detailOpen;
+  studioPath.hidden = !detailOpen;
+  studioDesk.hidden = !projectOpen;
+  shapeDetail.hidden = !option;
+  if (projectOpen) selectProject(index);
+  if (option) showShape(project, option);
+  if (previousHash === undefined) return;
+  if (!detailOpen) {
+    const card = [...studioGallery.querySelectorAll('a')].find(link => link.hash === previousHash);
+    (card || studioOverview.querySelector('h2')).focus();
+    return;
+  }
+  const heading = (projectOpen ? root.children[index] : shapeDetail).querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
 if (projectTabs) {
   projectTabs.addEventListener('keydown', event => {
     const tabs = [...projectTabs.children];
@@ -776,10 +890,13 @@ if (projectTabs) {
     };
     if (!(event.key in destinations)) return;
     event.preventDefault();
-    selectProject(destinations[event.key], true);
+    openProject(destinations[event.key], true);
   });
-  selectProject(0);
+  buildGallery();
+  renderStudioRoute();
+  window.addEventListener('hashchange', event => renderStudioRoute(new URL(event.oldURL).hash));
   window.addEventListener('resize', () => {
+    if (studioDesk.hidden) return;
     const selected = projectTabs.querySelector('[aria-selected="true"]');
     if (selected) moveSelection(selected, false);
   });
