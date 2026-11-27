@@ -1,6 +1,6 @@
 ---
 name: logo-brand-designer
-description: "为项目设计或完善品牌标识，交付 design token、理念、透明底 1:1 SVG、离线评审页与真实截图。用于做 logo、重设计、沿用既有 token、主题适配、品牌色核对、logo 验收及保留可复用评审流程；也用于已有定稿 logo 后派生应用图标（侧栏、插件列表、favicon 等宿主槽位）。优先遵循用户输入，核实来源，实际渲染深浅背景的 32px 版本；拒绝平台通用几何图形，候选须过「一个想法/换名测试/记忆点」门槛，交付前必须经视觉模型审核。触发词: logo, 品牌标识, 标识设计, 品牌色, 配色核对, 应用图标, 派生图标, 侧栏图标, 深色侧栏, favicon, 评审页, brand identity"
+description: "品牌设计系统的 Agent 入口。为项目设计或完善品牌标识，交付 design token、理念、透明底 1:1 SVG、离线评审页与真实截图。用于做 logo、重设计、沿用既有 token、主题适配、品牌色核对、logo 验收及保留可复用评审流程；也用于已有定稿 logo 后派生应用图标（侧栏、插件列表、favicon 等宿主槽位）。优先遵循用户输入，核实来源，实际渲染深浅背景的 32px 版本；拒绝平台通用几何图形，候选须过「一个想法/换名测试/记忆点」门槛，交付前必须经视觉模型审核。触发词: logo, 品牌标识, 标识设计, 品牌色, 配色核对, 应用图标, 派生图标, 侧栏图标, 深色侧栏, favicon, 评审页, brand identity"
 version: 0.8.0
 license: MIT
 author: webkubor
@@ -9,11 +9,11 @@ platforms: [linux, macos]
 url: https://github.com/webkubor/logo-brand-designer
 ---
 
-# Logo 品牌设计师
+# 品牌设计系统
 
 交付 **design token + 设计理念 + 完整 SVG**，保留 manifest、原始素材与实际渲染证据。评审网页和工作台由用户选择。用户提供的 token、理念和已有 SVG 是首要设计输入。先理解和沿用；确需调整时解释具体原因，区分保留与新建议，不用个人审美覆盖用户要求。
 
-本 skill 可独立使用，脚本与参考资料均相对本目录定位。一行委托、manifest 契约与截图证据格式见 [references/reuse.md](references/reuse.md)。
+`logo-brand-designer` 是品牌设计系统的 Agent 入口，配套有离线评审页、本地工作台和在用作品展台。脚本与参考资料均相对本目录定位。一行委托、manifest 契约与截图证据格式见 [references/reuse.md](references/reuse.md)。
 
 先明确当前阶段：黑白形态、配色、字标或最终交付。按阶段选看[视觉质量基准](references/visual-quality-bar.md)中的相关图与已确认选择；迁移识别、比例与颜色组织的品质，不复制参考造型或固定使用同一色系。只看黑白的任务不提前要求定名、精确配色或完整品牌交付。
 

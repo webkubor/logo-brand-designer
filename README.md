@@ -1,12 +1,12 @@
-# logo-brand-designer
+# 品牌设计系统
 
-**给零基础用户的 Logo 设计技能。** 告诉 Codex 或 Claude Code 你的产品做什么，就能一步步选轮廓、选配色，拿到有辨识度的透明底 SVG、浏览器图标和评审页。
+围绕 Logo、主题色和视觉风格，把品牌设计、交互评审和产品验收串起来。先看多个方向，再逐步确认形态和配色，最后在产品里核对标识效果。
 
 [在用标识展示](https://webkubor.github.io/logo-brand-designer/#cases) · [English](README.en.md) · [法律声明](https://webkubor.github.io/logo-brand-designer/legal/)
 
 ## 安装和使用
 
-安装到支持 Agent Skills 的工具：
+在 Codex、Claude Code 等工具中，通过 `logo-brand-designer` 安装 Agent 入口：
 
 ```bash
 npx skills add webkubor/logo-brand-designer
@@ -24,8 +24,8 @@ npx skills add webkubor/logo-brand-designer
 2. **定色。** 让同一款轮廓在深浅背景上比较色彩，记录最终色值和渐变定义。
 3. **验收。** 实际渲染检查透明画布、留白和小图可辨性。确认后交付标志、字标组合及所需图标，在产品里核对显示。
 
-**可选交互评审。** 对 Agent 说「给我一个交互评审页」，即可在同一个离线 HTML 里切项目、看新旧图、对比深浅底和尺寸。只需要结果时，说「只交付素材」。
+**可选交互评审。** 对 Agent 说「给我一个交互评审页」，先看全部方案，再点开感兴趣的稿件看新旧对照、深浅底和尺寸。只需要结果时，说「只交付素材」。
 
-[技能说明](SKILL.md) · [离线评审页](references/reuse.md) · [本地评审工作台](references/workbench.md) · [更新记录](CHANGELOG.md)
+[Agent 使用入口](SKILL.md) · [离线评审页](references/reuse.md) · [本地评审工作台](references/workbench.md) · [更新记录](CHANGELOG.md)
 
 仓库代码与文档使用 [MIT](LICENSE)。

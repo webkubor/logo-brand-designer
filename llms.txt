@@ -1,8 +1,8 @@
-# logo-brand-designer
+# 品牌设计系统
 
-> 为 AI Agent 提供品牌标识设计、派生应用图标和离线评审的工作流程。
+> 覆盖品牌标识、主题色、视觉风格、离线评审和产品验收。
 
-- [技能入口](SKILL.md)：设计门槛、品牌资料核对、视觉审核与交付要求。
+- [Agent 入口](SKILL.md)：通过 `logo-brand-designer` 调用设计、审核与交付流程。
 - [使用说明](README.md)：安装方法及已有示例。
 - [复用指南](references/reuse.md)：manifest、评审和截图证据。
 - [manifest 示例](references/manifest-example.json)：素材与来源字段。

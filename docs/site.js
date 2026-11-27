@@ -46,7 +46,7 @@ function readSubmission(issue) {
   const logo = publicUrl(sections.get('Logo 图片直链 / Logo image URL'));
   const description = sections.get('一句话介绍 / One-line description');
   const consent = sections.get('自愿公开 / Consent');
-  if (!name || !website || !logo || !description || !/^- \[x\] 我用过 logo-brand-designer/im.test(consent || '')) return null;
+  if (!name || !website || !logo || !description || !/^- \[x\] 我用过(?:品牌设计系统| logo-brand-designer)/im.test(consent || '')) return null;
   website.hash = '';
   return { name: name.slice(0, 80), website, logo, description: description.slice(0, 180), login: issue.user.login };
 }

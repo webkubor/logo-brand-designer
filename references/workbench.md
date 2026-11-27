@@ -1,4 +1,4 @@
-# 本地 Logo 评审工作台
+# 品牌设计系统 · 本地评审工作台
 
 用一个浏览器页面看形态、配色和最终确认。页面从本地读取评审 manifest，进度和选择保存到独立 JSON。服务用 Python 3.9+ 标准库，运行于 macOS 或 Linux。
 
@@ -6,7 +6,7 @@
 
 为形态和配色各准备一份[评审 manifest](reuse.md)。每份清单包含该阶段候选及素材。配色清单应使用已确认的形态。配色文件尚未生成时，可以先填写未来会用的文件路径。
 
-在 Skill 仓库运行：
+在品牌设计系统仓库运行：
 
 ```bash
 python3 scripts/review_workbench.py serve \
