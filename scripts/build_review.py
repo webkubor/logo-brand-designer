@@ -281,7 +281,12 @@ def load_review_progress(project, label, root):
             "id": key, "label": stage, "note": text(notes[key], f"{label}.notes.{key}") if key in notes else "",
             "image": image, "prototype": prototype,
         })
-    return {"workflow": workflow, "current": current, "stages": records}
+    decision = progress.get("decision")
+    if decision is not None:
+        require(workflow == "brand" and current in {"shape", "color"},
+                f"{label}.reviewProgress.decision 仅用于轮廓或配色评审")
+        decision = text(decision, f"{label}.reviewProgress.decision")
+    return {"workflow": workflow, "current": current, "stages": records, "decision": decision}
 
 
 def load_manifest(path, allow_studio=False):
@@ -434,19 +439,19 @@ function fullTask(p, note) {
     '原始 manifest（相对路径以原 manifest 目录为根；上文已附实际素材）：\n' + JSON.stringify(DATA.manifest, null, 2)
   ].join('\n\n');
 }
-async function copyTask(content, status, fallback) {
+async function copyTask(content, status, fallback, subject = '完整任务') {
   status.textContent = '正在复制…'; fallback.hidden = true;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(content); status.textContent = '完整任务已复制。'; return; }
+      try { await navigator.clipboard.writeText(content); status.textContent = subject + '已复制。'; return; }
       catch (_) { /* file:// or permissions may require the explicit fallback below. */ }
     }
     fallback.value = content; fallback.hidden = false; fallback.focus(); fallback.select();
     if (!document.execCommand('copy')) throw new Error('copy returned false');
-    fallback.hidden = true; status.textContent = '完整任务已复制。';
+    fallback.hidden = true; status.textContent = subject + '已复制。';
   } catch (_) {
     fallback.value = content; fallback.hidden = false; fallback.focus(); fallback.select();
-    status.textContent = '自动复制失败。请在下方选中完整任务并手动复制；尚未复制成功。';
+    status.textContent = '自动复制失败。请在下方选中' + subject + '并手动复制；尚未复制成功。';
   }
 }
 const downloadBar = document.getElementById('downloads');
@@ -492,6 +497,73 @@ function progressView(progress, onSelect) {
   select(progress.stages.find(stage => stage.id === progress.current));
   block.append(heading, nav, note, evidence);
   return block;
+}
+function decisionView(p, onChange) {
+  const {current, decision: direction} = p.reviewProgress;
+  const shape = current === 'shape';
+  const phase = shape ? '黑白轮廓' : '配色';
+  const key = 'logo-review:decision:' + JSON.stringify([p.id, current, p.assets.asset.sha256]);
+  let record = null;
+  let localSaved = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && ['approve','revise'].includes(saved.choice) && typeof saved.at === 'string') {
+      record = saved;
+      localSaved = true;
+    }
+  } catch (_) { /* Editing and exporting still work without browser storage. */ }
+  const box = el('section', undefined, 'studio-decision');
+  box.setAttribute('aria-label', '本轮选择与决策');
+  const status = el('p', '', 'studio-decision-status');
+  status.setAttribute('aria-live', 'polite');
+  const outcome = el('p', '', 'studio-decision-outcome');
+  const note = el('p', '', 'studio-decision-note');
+  const choiceGroup = el('div', undefined, 'studio-choice-actions');
+  const approve = button(shape ? '确认这个轮廓' : '确认这套颜色', () => save('approve'));
+  approve.className = 'studio-primary';
+  const revise = button(shape ? '继续重画轮廓' : '继续调整颜色', () => save('revise'));
+  const undo = button('撤回选择', () => save(null));
+  const copyStatus = el('p', '', 'studio-copy-status');
+  copyStatus.setAttribute('role', 'status');
+  const fallback = el('textarea', undefined, 'manual');
+  fallback.hidden = true; fallback.readOnly = true;
+  fallback.setAttribute('aria-label', '复制失败时的决策内容');
+  const copy = button('复制决策', () => {
+    if (!record) return;
+    const action = record.choice === 'approve' ? '确认' : '继续调整';
+    copyTask(p.name + '｜' + phase + '｜' + action + '｜' + direction +
+      '｜素材 SHA-256 ' + p.assets.asset.sha256, copyStatus, fallback, '决策');
+  });
+  choiceGroup.append(approve, revise, copy, undo);
+  function save(choice) {
+    record = choice ? {choice, at: new Date().toISOString()} : null;
+    localSaved = false;
+    try {
+      if (record) localStorage.setItem(key, JSON.stringify(record));
+      else localStorage.removeItem(key);
+      localSaved = true;
+    } catch (_) { /* Show the exact persistence status below. */ }
+    fallback.hidden = true;
+    copyStatus.textContent = '';
+    render();
+  }
+  function render() {
+    const approved = record?.choice === 'approve';
+    status.textContent = !record ? '待你选择' : approved ? '已选定' : '已选择重做';
+    status.dataset.state = record?.choice || 'pending';
+    outcome.textContent = !record ? '还没有决策' : approved ? '已确认：' + direction : '继续调整：' + direction;
+    note.textContent = !record ? '本轮只有这一个入围方向。你可以选它，也可以要求重画。' :
+      (approved && shape ? '下一步：在同一个轮廓上做配色。' :
+        approved ? '下一步：在应用实际入口验证。' :
+          shape ? '下一步：补新的轮廓方向。' : '下一步：继续调整配色。') +
+      (localSaved ? ' 选择已记在此浏览器，复制给我后我才能继续。' : ' 复制给我，避免关闭页面后丢失。');
+    approve.hidden = revise.hidden = Boolean(record);
+    copy.hidden = undo.hidden = !record;
+    onChange(status.textContent);
+  }
+  box.append(el('h3', '本轮决策'), status, outcome, note, choiceGroup, copyStatus, fallback);
+  render();
+  return box;
 }
 const views = [];
 DATA.projects.forEach((p, index) => {
@@ -569,6 +641,13 @@ DATA.projects.forEach((p, index) => {
   section.append(label, note, button('复制完整任务（含实际素材）', () => copyTask(fullTask(p, note.value), status, fallback)), status, fallback);
   if (projectTabs) {
     section.classList.add('studio-project');
+    const decision = p.reviewProgress?.decision && p.assets.asset ?
+      decisionView(p, state => {
+        section.dataset.decisionState = state;
+        const stageBadge = document.querySelector('#project-tab-' + index + ' .studio-tab-stage');
+        if (stageBadge) stageBadge.dataset.state = state;
+      }) : null;
+    if (decision) projectId.after(decision);
     if (p.reviewProgress) {
       const {workflow, current} = p.reviewProgress;
       projectId.after(progressView(p.reviewProgress, stage => {
@@ -577,6 +656,10 @@ DATA.projects.forEach((p, index) => {
         const showMarks = Boolean((audit && old) || (review && (p.assets.asset || old)));
         grid.hidden = !showMarks;
         next.hidden = audit;
+        if (decision) {
+          decision.hidden = stage !== current;
+          if (old) old.hidden = !audit;
+        }
         section.classList.toggle('studio-show-controls', showMarks);
         const iconRow = section.querySelector('.icon-row');
         if (iconRow) iconRow.hidden = !review;
@@ -597,13 +680,15 @@ DATA.projects.forEach((p, index) => {
     info.append(...details);
     section.append(info);
     const summary = p.rationale[0];
-    if (summary) section.insertBefore(el('p', summary, 'studio-rationale'), info);
+    if (summary && !decision) section.insertBefore(el('p', summary, 'studio-rationale'), info);
     projectId.hidden = true;
     const tab = button(undefined, () => selectProject(index));
     tab.append(el('span', p.name, 'studio-tab-name'));
     if (p.reviewProgress) {
       const stage = p.reviewProgress.stages.find(stage => stage.id === p.reviewProgress.current);
-      tab.append(el('span', stage.label, 'studio-tab-stage'));
+      const stageBadge = el('span', stage.label, 'studio-tab-stage');
+      if (section.dataset.decisionState) stageBadge.dataset.state = section.dataset.decisionState;
+      tab.append(stageBadge);
       tab.setAttribute('aria-label', p.name);
     }
     tab.id = 'project-tab-' + index;
@@ -683,7 +768,7 @@ function refresh() {
       v.nextImg.width = v.nextImg.height = size;
       v.nextImg.style.width = v.nextImg.style.height = size + 'px';
       v.nextCanvas.dataset.bg = background;
-      v.caption.textContent = (projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本')) + ' · ' + size + 'px';
+      v.caption.textContent = (projectTabs ? (v.p.reviewProgress?.decision ? '本轮入围 · ' + v.p.reviewProgress.decision : '新方案') : '新图 · ' + (dark ? '独立深底版' : '主版本')) + ' · ' + size + 'px';
     }
     if (v.oldImg) {v.oldImg.style.width = v.oldImg.style.height = size + 'px'; v.oldCanvas.dataset.bg = background;}
     if (v.iconImg) {

@@ -79,6 +79,7 @@ python3 "$SKILL_DIR/scripts/build_review.py" \
 - `brand` 阶段为 `audit` 核对现用、`shape` 黑白轮廓、`color` 锁形配色、`application` 应用验证、`release` 定稿上线。
 - `app` 阶段为 `layout` 页面布局、`menu` 菜单导航、`interaction` 界面交互、`motion` 动效、`icon` 标识与图标、`acceptance` 整体验收。
 - `include` 省略时接入完整流程。可只选择用户委托的环节。阶段说明用于记录事实和下一步，用户确认仍写进 `userDecisions`。
+- 轮廓或配色阶段有一稿进入用户确认时，填写 `reviewProgress.decision` 为当前方向名，并提供对应 `asset`。页面显示「待你选择」，可确认当前方向或要求调整。其他阶段不显示确认按钮。离线选择保存于本机浏览器，也可复制给 Agent；它不会自动推进阶段或授权发布。Agent 收到选择后核对素材 SHA-256，再将确认写入 `userDecisions` 并更新本阶段记录。
 - 截图支持任意比例 PNG/WebP，动效预览可用动画 WebP。图片内嵌。原型链接必须是 HTTP(S)，仅在用户点击后打开。离线页面可查看已内嵌资料，打开原型需其地址可访问。
 - `studio` 模式可先做应用设计记录。应用阶段尚无新标识，或品牌流程只核对现用图时，可以暂缺 `asset` 与 `tokens`。如果有 `oldAsset`，仍会显示现用图及其标签。默认文档式布局仍要求原有素材契约。
 - 单做一个项目传一个条目。批量设计传多个条目，每个项目独立记录阶段，可混用两种工作流。可以提交点击意见时使用本地工作台；它是 Logo 形态和配色的确认工具。

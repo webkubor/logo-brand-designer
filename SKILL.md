@@ -179,7 +179,7 @@ url: https://github.com/webkubor/logo-brand-designer
 python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.json" --out "$DELIVERY_DIR/review.html" --layout studio
 ```
 
-用户核对「现在用的图标」时，从实际加载资源或发布包取证。只有核对过的素材可以标为现用；品牌母版、README 图片和候选均按各自身份记录。项目标签用用户认识的项目名，编号可附在详情中。评审页保存在交付目录。公开成果展示只收实际采用的定稿。
+用户核对「现在用的图标」时，从实际加载资源或发布包取证。只有核对过的素材可以标为现用；品牌母版、README 图片和候选均按各自身份记录。项目标签用用户认识的项目名，编号可附在详情中。当前项目、正在做的阶段、本轮候选身份与需要用户决定的动作放第一屏。有待确认的单一方向时，用 `reviewProgress.decision` 显示确认与重做两项；随后核对决策是否能保存、复制和撤回。评审页保存在交付目录。公开成果展示只收实际采用的定稿。
 
 可给每个项目填 `reviewProgress`，用 `brand` 或 `app` 的阶段，按需选择要做的环节。页面只显示实际记录，不根据候选图片推断完成或批准。Python 3.9+ 标准库即可生成单文件页面。原有文档式 HTML 仍可生成，省略 `--layout studio` 即可。生成器做结构检查，像素和实际宿主需单独检查；选择交互评审时，打开实际生成页并核对项目切换、深浅底、尺寸与下载，再从浏览器保存截图。
 
