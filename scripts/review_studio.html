@@ -14,12 +14,11 @@ $style
 }
 main.studio {max-width:1220px;padding:34px 28px}
 .studio-head {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.studio-head h1 {font-size:21px;letter-spacing:-.03em;line-height:1.1;margin:0;font-weight:760}
-.studio-head p {color:var(--dim);margin:0;font-size:13px}
-.studio-head details {font-size:12px;color:var(--dim);max-width:22em}
-.studio-head summary,.studio-details summary {cursor:pointer}
+.studio-head h1 {font-size:16px;line-height:1.2;margin:0;font-weight:700}
+.studio-details summary,.studio-footer summary {cursor:pointer}
 .studio-desk {display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:35px}
 .project-menu {padding:4px 0}
+.studio-menu-label {color:var(--dim);font-size:12px;font-weight:600;margin:0 0 8px 9px}
 .project-menu-frame {position:relative;isolation:isolate}
 .project-tabs {position:relative;display:grid;gap:3px;z-index:1}
 .project-tabs button {
@@ -48,7 +47,7 @@ main.studio {max-width:1220px;padding:34px 28px}
 .studio-control button,.studio-steps button {border-radius:5px;border-color:transparent;background:transparent;min-height:32px;padding:4px 8px;font-size:12px;color:var(--dim)}
 .studio-control button[aria-pressed="true"],.studio-steps button[aria-pressed="true"] {background:var(--selection);border-color:transparent;color:var(--accent);font-weight:650}
 .studio-project {border:0;margin:0;background:transparent;padding:0 0 17px}
-.studio-project h2 {font-size:clamp(29px,4vw,54px);letter-spacing:-.055em;line-height:1.08;margin:0 0 14px}
+.studio-project h2 {font-size:clamp(24px,3vw,33px);letter-spacing:-.04em;line-height:1.15;margin:0 0 8px}
 .studio-project .preview-grid {gap:12px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));align-self:stretch}
 .studio-project .preview-grid figure {display:flex;flex-direction:column-reverse;justify-content:start;gap:8px}
 .studio-project .preview-grid > figure:only-child,.studio-project .preview-grid > figure:has(+ figure[hidden]) {grid-column:1/-1}
@@ -57,9 +56,14 @@ main.studio {max-width:1220px;padding:34px 28px}
 .studio-project .canvas[data-bg="dark"] {background:var(--dark);border-color:var(--dark)}
 .studio-project .canvas[data-bg="checker"] {background-color:var(--panel);background-image:conic-gradient(#e8e8e3 25%,transparent 0 50%,#e8e8e3 0 75%,transparent 0);background-size:20px 20px}
 .studio-project .icon-canvas {min-height:75px;gap:20px}
-.studio-progress {margin:0 0 19px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-.studio-progress-title {margin:0 0 4px;font-size:12px;color:var(--dim);font-weight:600}
-.studio-steps {display:flex;flex-wrap:wrap;gap:2px}
+.studio-progress {margin:0 0 20px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.studio-progress summary {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;list-style:none;cursor:pointer}
+.studio-progress summary::-webkit-details-marker {display:none}
+.studio-progress-title {font-size:13px;color:var(--dim);font-weight:600}
+.studio-progress-link {font-size:12px;color:var(--accent)}
+.studio-progress-link::after {content:"";display:inline-block;width:5px;height:5px;margin:0 3px 3px 7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.studio-progress[open] .studio-progress-link::after {transform:translateY(3px) rotate(225deg)}
+.studio-steps {display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
 .studio-steps button[aria-current="step"]::after {content:"";display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:var(--accent);vertical-align:2px}
 .studio-step-note {margin:7px 0 0;color:var(--dim);font-size:13px;max-width:65ch}
 .studio-evidence {display:grid;justify-items:start;gap:10px;margin-top:10px}
@@ -70,15 +74,19 @@ main.studio {max-width:1220px;padding:34px 28px}
 .studio-project:has(.studio-decision:not([hidden])) > .studio-progress {grid-area:process}
 .studio-project:has(.studio-decision:not([hidden])) > .studio-details {grid-area:details}
 .studio-decision {grid-area:decision;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 0 2px}
-.studio-decision + .preview-grid {grid-area:preview;grid-template-columns:minmax(0,1fr)}
-.studio-decision + .preview-grid .canvas {min-height:220px}
-.studio-decision h3 {font-size:13px;margin:0;color:var(--dim);font-weight:600}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid {grid-area:preview;grid-template-columns:minmax(0,1fr)}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid .canvas {min-height:220px}
 .studio-decision p {margin:0}
 .studio-decision-status {background:var(--selection);color:var(--accent);font-weight:680;font-size:12px;border-radius:4px;padding:3px 7px}
 .studio-decision-status[data-state="approve"] {color:#185b3a;background:#e6f0e8}
 .studio-decision-status[data-state="revise"] {color:#944516;background:#f8ead9}
 .studio-decision-outcome {font-size:24px;font-weight:720;letter-spacing:-.04em}
-.studio-decision-note {font-size:13px;color:var(--dim)}
+.studio-decision-brief {font-size:14px;font-weight:650}
+.studio-decision-rationale,.studio-decision-note {font-size:13px;color:var(--dim)}
+.studio-reference {font-size:12px;border:0;border-radius:6px;padding:4px 0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.studio-reference:hover {background:transparent;color:var(--ink)}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid.with-reference {grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid.with-reference .canvas {min-height:162px}
 .studio-choice-actions {display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
 .studio-choice-actions button {font-size:13px;border-radius:6px;border-color:var(--line);background:transparent}
 .studio-choice-actions button.studio-primary {background:var(--accent);border-color:var(--accent);color:white}
@@ -88,8 +96,8 @@ main.studio {max-width:1220px;padding:34px 28px}
 .studio-rationale {color:var(--dim);margin:15px 0}
 .studio-details {border-top:1px solid var(--line);margin:15px 0 0;padding-top:12px}
 .studio-details > summary {color:var(--dim);font-size:13px}
-.studio-footer {display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-top:19px;color:var(--dim);font-size:12px}
-.studio-footer .actions {margin:0}
+.studio-footer {border-top:1px solid var(--line);padding-top:12px;margin-top:20px;color:var(--dim);font-size:12px}
+.studio-footer .actions {margin:7px 0 0}
 .studio-footer .actions button {background:transparent;border-radius:6px;border-color:var(--line);font-size:12px}
 @media(max-width:840px) {
   .studio-desk {grid-template-columns:minmax(0,1fr);gap:20px}
@@ -100,12 +108,11 @@ main.studio {max-width:1220px;padding:34px 28px}
 @media(max-width:650px) {
   main.studio {padding:19px 14px 20px}
   .studio-head {align-items:start;margin-bottom:13px}
-  .studio-head p {display:none}
   .project-tabs button {font-size:12px;padding:4px 7px;column-gap:6px}
   .studio-tab-stage {font-size:10px}
   .studio-project:has(.studio-decision:not([hidden])) {display:block}
-  .studio-decision {padding:3px 0 15px}
-  .studio-project .canvas,.studio-decision + .preview-grid .canvas {min-height:140px}
+  .studio-decision {padding:14px 0 8px}
+  .studio-project .canvas,.studio-project:has(.studio-decision:not([hidden])) > .preview-grid .canvas {min-height:140px}
   .studio-project .canvas img {max-width:100%;max-height:100%}
   .studio-project .icon-canvas {min-height:70px}
 }
@@ -114,11 +121,10 @@ main.studio {max-width:1220px;padding:34px 28px}
 <body>
 <main class="studio">
 <header class="studio-head">
-  <h1>Logo 评审台</h1><p>项目 · 进行中阶段 · 本轮决策</p>
-  <details><summary>预览说明</summary><p>$limitation</p></details>
+  <h1>Logo 评审台</h1>
 </header>
 <div class="studio-desk">
-<aside class="project-menu" aria-label="项目菜单"><div class="project-menu-frame">
+<aside class="project-menu" aria-label="项目菜单"><p class="studio-menu-label">切换应用项目</p><div class="project-menu-frame">
   <div class="project-selection" id="project-selection" aria-hidden="true"></div>
   <nav class="project-tabs" id="project-tabs" role="tablist" aria-label="评审项目"></nav>
 </div></aside>
@@ -137,7 +143,7 @@ main.studio {max-width:1220px;padding:34px 28px}
   <noscript><p>启用 JavaScript 后即可切换项目和预览。</p></noscript>
 </section>
 </div>
-<footer class="studio-footer"><span>素材已内嵌，可离线打开</span><div class="actions" id="downloads"></div></footer>
+<footer class="studio-footer"><details><summary>离线文件与预览说明</summary><p>$limitation</p><div class="actions" id="downloads"></div></details></footer>
 </main>
 <script>$script</script>
 </body>

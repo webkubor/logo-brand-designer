@@ -458,9 +458,12 @@ const downloadBar = document.getElementById('downloads');
 downloadBar.append(jsonDownload('下载完整 JSON（含内嵌素材）', 'brand-review-bundle.json', DATA),
   jsonDownload('下载原 manifest', 'manifest.json', DATA.manifest));
 function progressView(progress, onSelect) {
-  const block = el('section', undefined, 'studio-progress');
+  const block = el('details', undefined, 'studio-progress');
   block.setAttribute('aria-label', '设计流程');
-  const heading = el('h3', '设计流程', 'studio-progress-title');
+  const current = progress.stages.find(stage => stage.id === progress.current);
+  const summary = el('summary');
+  summary.append(el('span', '实际进度：' + current.label, 'studio-progress-title'),
+    el('span', '查看设计流程', 'studio-progress-link'));
   const nav = el('div', undefined, 'studio-steps');
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', '查看阶段');
@@ -494,8 +497,11 @@ function progressView(progress, onSelect) {
     onSelect(stage.id);
   }
   nav.append(...allButtons);
-  select(progress.stages.find(stage => stage.id === progress.current));
-  block.append(heading, nav, note, evidence);
+  select(current);
+  block.addEventListener('toggle', () => {
+    if (!block.open) select(current);
+  });
+  block.append(summary, nav, note, evidence);
   return block;
 }
 function decisionView(p, onChange) {
@@ -515,6 +521,10 @@ function decisionView(p, onChange) {
   const box = el('section', undefined, 'studio-decision');
   box.setAttribute('aria-label', '本轮选择与决策');
   const status = el('p', '', 'studio-decision-status');
+  const brief = el('p', shape ? '黑白图只用来选形状。颜色还没开始做。' :
+    '这一轮只选颜色，轮廓沿用已确认的版本。', 'studio-decision-brief');
+  const rationale = el('p', p.rationale[0] || '', 'studio-decision-rationale');
+  rationale.hidden = !p.rationale.length;
   status.setAttribute('aria-live', 'polite');
   const outcome = el('p', '', 'studio-decision-outcome');
   const note = el('p', '', 'studio-decision-note');
@@ -551,8 +561,9 @@ function decisionView(p, onChange) {
     const approved = record?.choice === 'approve';
     status.textContent = !record ? '待你选择' : approved ? '已选定' : '已选择重做';
     status.dataset.state = record?.choice || 'pending';
-    outcome.textContent = !record ? '还没有决策' : approved ? '已确认：' + direction : '继续调整：' + direction;
-    note.textContent = !record ? '本轮只有这一个入围方向。你可以选它，也可以要求重画。' :
+    outcome.textContent = !record ? (shape ? '这个形状留不留？' : '这套颜色用不用？') : approved ? '已确认：' + direction : '继续调整：' + direction;
+    note.hidden = !record;
+    note.textContent = !record ? '' :
       (approved && shape ? '下一步：在同一个轮廓上做配色。' :
         approved ? '下一步：在应用实际入口验证。' :
           shape ? '下一步：补新的轮廓方向。' : '下一步：继续调整配色。') +
@@ -561,7 +572,7 @@ function decisionView(p, onChange) {
     copy.hidden = undo.hidden = !record;
     onChange(status.textContent);
   }
-  box.append(el('h3', '本轮决策'), status, outcome, note, choiceGroup, copyStatus, fallback);
+  box.append(status, outcome, brief, rationale, note, choiceGroup, copyStatus, fallback);
   render();
   return box;
 }
@@ -647,7 +658,20 @@ DATA.projects.forEach((p, index) => {
         const stageBadge = document.querySelector('#project-tab-' + index + ' .studio-tab-stage');
         if (stageBadge) stageBadge.dataset.state = state;
       }) : null;
-    if (decision) projectId.after(decision);
+    let referenceOpen = false;
+    const reference = decision && old ? button('对照现用图', () => {
+      referenceOpen = !referenceOpen;
+      reference.textContent = referenceOpen ? '收起现用图' : '对照现用图';
+      reference.setAttribute('aria-expanded', String(referenceOpen));
+      old.hidden = !referenceOpen;
+      grid.classList.toggle('with-reference', referenceOpen);
+    }) : null;
+    if (reference) {
+      reference.className = 'studio-reference';
+      reference.setAttribute('aria-expanded', 'false');
+      decision.querySelector('.studio-choice-actions').before(reference);
+    }
+    if (decision) grid.after(decision);
     if (p.reviewProgress) {
       const {workflow, current} = p.reviewProgress;
       projectId.after(progressView(p.reviewProgress, stage => {
@@ -658,7 +682,8 @@ DATA.projects.forEach((p, index) => {
         next.hidden = audit;
         if (decision) {
           decision.hidden = stage !== current;
-          if (old) old.hidden = !audit;
+          if (old) old.hidden = !(audit || (stage === current && referenceOpen));
+          grid.classList.toggle('with-reference', stage === current && referenceOpen);
         }
         section.classList.toggle('studio-show-controls', showMarks);
         const iconRow = section.querySelector('.icon-row');
@@ -695,7 +720,7 @@ DATA.projects.forEach((p, index) => {
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', panelId);
     const tabAsset = p.assets.asset || p.assets.oldAsset;
-    if (tabAsset) {
+    if (tabAsset && !decision) {
       const thumb = el('img'); thumb.alt = ''; thumb.src = tabAsset.dataUri;
       tab.prepend(thumb);
     }
@@ -768,7 +793,14 @@ function refresh() {
       v.nextImg.width = v.nextImg.height = size;
       v.nextImg.style.width = v.nextImg.style.height = size + 'px';
       v.nextCanvas.dataset.bg = background;
-      v.caption.textContent = (projectTabs ? (v.p.reviewProgress?.decision ? '本轮入围 · ' + v.p.reviewProgress.decision : '新方案') : '新图 · ' + (dark ? '独立深底版' : '主版本')) + ' · ' + size + 'px';
+      const draftName = v.p.reviewProgress?.decision;
+      if (projectTabs && draftName) {
+        const draftType = v.p.reviewProgress.current === 'shape' ? '黑白轮廓草案' : '配色草案';
+        v.caption.textContent = draftType + ' · ' + draftName;
+      } else {
+        const label = projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本');
+        v.caption.textContent = label + ' · ' + size + 'px';
+      }
     }
     if (v.oldImg) {v.oldImg.style.width = v.oldImg.style.height = size + 'px'; v.oldCanvas.dataset.bg = background;}
     if (v.iconImg) {
