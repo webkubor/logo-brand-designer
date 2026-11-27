@@ -15,6 +15,10 @@ $style
 main.studio {max-width:1220px;padding:34px 28px}
 .studio-head {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .studio-head h1 {font-size:16px;line-height:1.2;margin:0;font-weight:700}
+.studio-nav {display:flex;gap:4px;flex-wrap:wrap}
+.studio-nav a {color:var(--dim);text-decoration:none;font-size:13px;font-weight:650;border-radius:6px;padding:7px 10px}
+.studio-nav a:hover {color:var(--ink)}
+.studio-nav a[aria-current] {color:var(--accent);background:var(--selection)}
 .studio-details summary,.studio-footer summary {cursor:pointer}
 .studio-overview h2,.studio-shape-detail h2 {font-size:clamp(27px,3vw,36px);line-height:1.15;letter-spacing:-.04em;margin:0 0 24px}
 .studio-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
@@ -120,8 +124,60 @@ main.studio {max-width:1220px;padding:34px 28px}
 .studio-footer {border-top:1px solid var(--line);padding-top:12px;margin-top:20px;color:var(--dim);font-size:12px}
 .studio-footer .actions {margin:7px 0 0}
 .studio-footer .actions button {background:transparent;border-radius:6px;border-color:var(--line);font-size:12px}
+.studio:has(.brand-workspace:not([hidden]))>.studio-footer {display:none}
+.brand-workspace {--brand-gap:24px;--brand-radius:10px;--brand-danger:#a52d30;display:grid;grid-template-columns:158px minmax(0,1fr);gap:var(--brand-gap)}
+.brand-rail {min-width:0;border-right:1px solid var(--line);padding-right:14px}
+.brand-rail h2 {font-size:12px;margin:0 0 8px 9px;color:var(--dim)}
+.brand-projects {display:grid;gap:3px}
+.brand-projects button {text-align:left;background:transparent;border:0;border-radius:6px;min-height:40px;padding:5px 9px;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.brand-projects button:hover {color:var(--ink);background:var(--panel)}
+.brand-projects button[aria-pressed=true] {color:var(--accent);background:var(--selection);font-weight:700}
+.brand-content {display:grid;grid-template-columns:minmax(215px,.84fr) minmax(0,1.34fr);gap:18px var(--brand-gap);align-items:start;min-width:0}
+.brand-title {grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:12px}
+.brand-title h2 {margin:0;font-size:clamp(23px,3vw,33px);line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere}
+.brand-field {display:grid;gap:6px;min-width:0;margin:0 0 17px;padding:0;border:0}
+.brand-field label,.brand-field legend {font-size:13px;font-weight:700}
+.brand-field legend {padding:0;margin:0 0 7px}
+.brand-field select,.brand-hex,.brand-color-picker {font:inherit;font-size:14px;min-height:38px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;width:100%;min-width:0}
+.brand-field select:focus-visible,.brand-field input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.brand-input-row {display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px}
+.brand-color-picker {padding:4px;cursor:pointer}
+.brand-hex {font-family:ui-monospace,monospace;text-transform:uppercase}
+.brand-hex[aria-invalid=true] {border-color:var(--brand-danger)}
+.brand-error {margin:0;font-size:12px;color:var(--brand-danger)}
+.brand-style-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.brand-style-options label {display:flex;gap:4px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 3px;min-height:38px;cursor:pointer;white-space:nowrap;font-weight:600}
+.brand-style-options label:has(:checked) {border-color:var(--accent);background:var(--selection);color:var(--accent)}
+.brand-style-options input {accent-color:var(--accent);margin:0}
+.brand-actions {display:flex;gap:7px;flex-wrap:wrap;padding-top:3px}
+.brand-actions button {font-size:13px;min-height:38px}
+.brand-actions button:disabled {opacity:.48;cursor:default}
+.brand-actions .brand-save:not(:disabled) {background:var(--accent);color:white;border-color:var(--accent)}
+.brand-status {font-size:12px;color:var(--dim);margin:9px 0 0}
+.brand-preview h3 {font-size:13px;margin:0 0 7px}
+.brand-sample {--sample-bg:#fff;--sample-ink:#202126;--sample-line:#dfdfdf;--sample-radius:10px;--sample-gap:22px;--sample-weight:660;
+  display:grid;gap:var(--sample-gap);border:1px solid var(--sample-line);background:var(--sample-bg);color:var(--sample-ink);border-radius:var(--sample-radius);padding:var(--sample-gap);overflow-wrap:anywhere}
+.brand-sample[data-style=soft] {--sample-bg:#faf6f0;--sample-ink:#2c2626;--sample-line:#e6ddd2;--sample-radius:24px;--sample-gap:26px;--sample-weight:600}
+.brand-sample[data-style=sharp] {--sample-bg:#f3f5f6;--sample-ink:#121619;--sample-line:#cdd5d9;--sample-radius:2px;--sample-gap:18px;--sample-weight:800}
+.brand-sample-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--sample-line);padding-bottom:10px;font-size:12px}
+.brand-sample-identity {display:flex;align-items:center;gap:7px;min-width:0}
+.brand-sample-identity img {width:24px;height:24px;object-fit:contain}
+.brand-sample-tab {color:var(--brand-link);border-radius:var(--sample-radius);background:color-mix(in srgb,var(--brand-theme) 11%,var(--sample-bg));padding:4px 9px;font-weight:700}
+.brand-sample-name {font-size:clamp(21px,3vw,32px);font-weight:var(--sample-weight);line-height:1.18;letter-spacing:-.035em}
+.brand-example-actions {display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:13px;font-weight:700}
+.brand-example-action {color:var(--brand-on-theme);background:var(--brand-theme);padding:7px 12px;border-radius:var(--sample-radius)}
+.brand-example-link {color:var(--brand-link);text-decoration:underline;text-underline-offset:3px}
+.brand-marks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.brand-mark {display:grid;grid-template-rows:62px auto;gap:4px;margin:0;text-align:center}
+.brand-mark>div {display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--brand-radius)}
+.brand-mark-dark>div {background:var(--dark);border-color:var(--dark)}
+.brand-mark img {width:36px;height:36px;object-fit:contain}
+.brand-mark figcaption {font-size:12px;color:var(--dim);margin:0}
 @media(max-width:840px) {
   .studio-gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand-workspace {grid-template-columns:minmax(0,1fr);gap:14px}
+  .brand-rail {border-right:0;padding:0}
+  .brand-projects {display:flex;flex-wrap:wrap}
   .studio-desk {grid-template-columns:minmax(0,1fr);gap:20px}
   .project-tabs {display:flex;flex-wrap:wrap}
   .project-tabs button {width:auto;min-height:47px;grid-template-columns:27px minmax(0,1fr)}
@@ -130,6 +186,9 @@ main.studio {max-width:1220px;padding:34px 28px}
 @media(max-width:650px) {
   main.studio {padding:19px 14px 20px}
   .studio-head {align-items:start;margin-bottom:13px}
+  .studio-head h1 {padding:7px 0}
+  .studio-nav a {padding:7px 6px}
+  .brand-content {grid-template-columns:minmax(0,1fr);gap:18px}
   .studio-gallery {grid-template-columns:minmax(0,1fr);gap:20px}
   .studio-gallery-featured .studio-gallery-art {min-height:96px}
   .studio-gallery-featured .studio-gallery-art img {width:80px;height:80px}
@@ -147,10 +206,49 @@ main.studio {max-width:1220px;padding:34px 28px}
 <main class="studio">
 <header class="studio-head">
   <h1>品牌设计系统</h1>
+  <nav class="studio-nav" aria-label="主导航"><a href="#overview">方案总览</a><a href="#brand">品牌配置</a></nav>
 </header>
 <section class="studio-overview" id="studio-overview" aria-labelledby="studio-overview-title">
   <h2 id="studio-overview-title" tabindex="-1">设计总览</h2>
   <div class="studio-gallery" id="studio-gallery"></div>
+</section>
+<section class="brand-workspace" id="studio-brand" aria-labelledby="brand-title" hidden>
+  <aside class="brand-rail"><h2>项目</h2><div id="brand-projects" class="brand-projects" role="group" aria-label="选择项目"></div></aside>
+  <div class="brand-content">
+    <header class="brand-title"><h2 id="brand-title" tabindex="-1"></h2></header>
+    <div class="brand-fields">
+      <div class="brand-field">
+        <label for="brand-logo">Logo</label><select id="brand-logo" name="logo"></select>
+      </div>
+      <div class="brand-field">
+        <label for="brand-color">主题色</label>
+        <div class="brand-input-row"><input type="color" id="brand-color" class="brand-color-picker"><input type="text" id="brand-hex" class="brand-hex" aria-label="十六进制主题色" aria-describedby="brand-color-error" spellcheck="false" autocomplete="off" maxlength="7"></div>
+        <p id="brand-color-error" class="brand-error" hidden>输入 # 加六位颜色值，例如 #27614B。</p>
+      </div>
+      <fieldset class="brand-field">
+        <legend>风格</legend>
+        <div class="brand-style-options">
+          <label><input type="radio" name="brand-style" value="clean">清爽</label>
+          <label><input type="radio" name="brand-style" value="soft">柔和</label>
+          <label><input type="radio" name="brand-style" value="sharp">利落</label>
+        </div>
+      </fieldset>
+      <div class="brand-actions" id="brand-actions"></div>
+      <p class="brand-status" id="brand-status" role="status"></p>
+    </div>
+    <section class="brand-preview" aria-labelledby="brand-preview-heading">
+      <h3 id="brand-preview-heading">实时预览</h3>
+      <div id="brand-sample" class="brand-sample">
+        <div class="brand-sample-header"><div class="brand-sample-identity"><img id="brand-logo-navigation" alt="" hidden><span data-brand-name></span></div><span class="brand-sample-tab">概览</span></div>
+        <span class="brand-sample-name" data-brand-name></span>
+        <div class="brand-example-actions"><span class="brand-example-action">开始使用</span><span class="brand-example-link">查看详情</span></div>
+      </div>
+      <div class="brand-marks" id="brand-marks" hidden>
+        <figure class="brand-mark"><div><img id="brand-logo-light" alt=""></div><figcaption>浅底 Logo</figcaption></figure>
+        <figure class="brand-mark brand-mark-dark"><div><img id="brand-logo-dark" alt=""></div><figcaption>深底 Logo</figcaption></figure>
+      </div>
+    </section>
+  </div>
 </section>
 <nav class="studio-path" aria-label="返回总览" hidden><a href="#overview">← 返回方案总览</a></nav>
 <section class="studio-shape-detail" id="studio-shape-detail" hidden></section>

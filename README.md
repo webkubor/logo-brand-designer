@@ -26,6 +26,8 @@ npx skills add webkubor/logo-brand-designer
 
 **可选交互评审。** 对 Agent 说「给我一个交互评审页」，先看全部方案，再点开感兴趣的稿件看新旧对照、深浅底和尺寸。只需要结果时，说「只交付素材」。
 
+交互评审页的「品牌配置」可按项目选择 Logo、主题色和风格，看实际组合效果。配置可保存在当前浏览器，或导出 JSON。
+
 [Agent 使用入口](SKILL.md) · [离线评审页](references/reuse.md) · [本地评审工作台](references/workbench.md) · [更新记录](CHANGELOG.md)
 
 仓库代码与文档使用 [MIT](LICENSE)。

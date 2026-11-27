@@ -68,6 +68,8 @@ class ReviewCliTests(unittest.TestCase):
         page, script, data = self.bundle()
         self.assertIn('id="project-tabs" role="tablist"', page)
         self.assertIn('data-size="24"', page)
+        self.assertIn('href="#brand">品牌配置</a>', page)
+        self.assertIn('function mountBrandConfig', script)
         record = data["projects"][0]
         self.assertEqual(record["oldAssetLabel"], "产品现用图标")
         self.assertEqual(record["assets"]["oldAsset"]["dataUri"], record["assets"]["asset"]["dataUri"])
@@ -77,6 +79,7 @@ class ReviewCliTests(unittest.TestCase):
         result = self.generate()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn('id="project-tabs"', self.output.read_text())
+        self.assertNotIn('function mountBrandConfig', self.output.read_text())
 
     def test_app_studio_allows_selected_stages_without_logo(self):
         self.project.pop("asset")

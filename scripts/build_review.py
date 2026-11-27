@@ -402,7 +402,8 @@ function button(label, action) {
 }
 function jsonDownload(label, filename, data) {
   return button(label, () => {
-    const file = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const content = typeof data === 'function' ? data() : data;
+    const file = new Blob([JSON.stringify(content, null, 2)], {type: 'application/json'});
     const link = el('a');
     const url = URL.createObjectURL(file);
     link.href = url;
@@ -850,6 +851,8 @@ function showShape(project, option) {
 }
 function renderStudioRoute(previousHash) {
   const hash = location.hash;
+  const brandOpen = hash === '#brand';
+  document.title = brandOpen ? '品牌设计系统 · 品牌配置' : '品牌设计系统 · 方案评审';
   const projectRouteMatch = /^#project-(\d+)$/.exec(hash);
   const shapeRouteMatch = /^#shape-(\d+)-(\d+)$/.exec(hash);
   const match = projectRouteMatch || shapeRouteMatch;
@@ -858,13 +861,23 @@ function renderStudioRoute(previousHash) {
   const option = shapeRouteMatch && project?.reviewProgress?.shapeOptions[Number(shapeRouteMatch[2]) - 1];
   const projectOpen = Boolean(projectRouteMatch && project);
   const detailOpen = projectOpen || Boolean(option);
-  studioOverview.hidden = detailOpen;
+  studioOverview.hidden = detailOpen || brandOpen;
+  studioBrand.hidden = !brandOpen;
+  document.querySelectorAll('.studio-nav a').forEach(link => {
+    if (link.hash === (brandOpen ? '#brand' : '#overview')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   studioPath.hidden = !detailOpen;
   studioDesk.hidden = !projectOpen;
   shapeDetail.hidden = !option;
   if (projectOpen) selectProject(index);
   if (option) showShape(project, option);
   if (previousHash === undefined) return;
+  if (brandOpen) {
+    studioBrand.querySelector('#brand-title').focus();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (!detailOpen) {
     const card = [...studioGallery.querySelectorAll('a')].find(link => link.hash === previousHash);
     (card || studioOverview.querySelector('h2')).focus();
@@ -875,6 +888,7 @@ function renderStudioRoute(previousHash) {
   heading.focus({preventScroll: true});
   window.scrollTo(0, 0);
 }
+const studioBrand = document.getElementById('studio-brand');
 if (projectTabs) {
   projectTabs.addEventListener('keydown', event => {
     const tabs = [...projectTabs.children];
@@ -893,6 +907,7 @@ if (projectTabs) {
     openProject(destinations[event.key], true);
   });
   buildGallery();
+  mountBrandConfig(studioBrand, DATA.projects);
   renderStudioRoute();
   window.addEventListener('hashchange', event => renderStudioRoute(new URL(event.oldURL).hash));
   window.addEventListener('resize', () => {
@@ -941,6 +956,8 @@ def build_html(data, layout="document"):
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     script = JAVASCRIPT.replace("__PAYLOAD__", payload)
+    if layout == "studio":
+        script += "\n" + Path(__file__).with_name("brand_config.js").read_text(encoding="utf-8")
     digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
     csp = ("default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
            f"script-src 'sha256-{digest}'; connect-src 'none'; font-src 'none'; "
