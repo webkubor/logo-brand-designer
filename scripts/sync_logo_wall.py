@@ -50,7 +50,7 @@ def tile(mark, revision, website):
     base = f"https://cdn.jsdelivr.net/gh/webkubor/free-imgbed@{revision}/"
     asset = base + quote(mark["asset"])
     if website:
-        tone = " logo-tile--dark" if mark["id"] == "wallpaper-generator" else ""
+        tone = " logo-tile--dark" if mark["id"] in {"wallpaper-generator", "scorecard"} else ""
         return (
             f'    <a class="logo-tile{tone}" href="{url}" title="{name}" data-case="{name}">'
             f'<span class="logo-tile-mark"><img src="{asset}" width="120" height="120" loading="lazy" alt=""></span>'

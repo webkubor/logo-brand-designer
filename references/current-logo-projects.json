@@ -51,6 +51,11 @@
     "url": "https://github.com/webkubor/harnessweight",
     "source": "项目 README 使用 brand/assets/lens.svg，与图床标识同形"
   },
+  "scorecard": {
+    "asset": "scorecard/mark-v4.svg",
+    "url": "https://scorecard.supercli.site/",
+    "source": "正式站顶栏、报告与分享图均使用同一份 T3 SVG，图床母版与官网逐字节一致"
+  },
   "supercli": {
     "asset": "supercli/mark-v3.svg",
     "url": "https://github.com/supercli-site/supercli",
