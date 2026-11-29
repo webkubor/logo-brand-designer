@@ -41,6 +41,12 @@
     "url": "https://github.com/webkubor/fovea",
     "source": "正式品牌文件 brand/assets/mark.svg，图床只调整画布留白"
   },
+  "gham": {
+    "asset": "gham/favicon-v1.svg",
+    "imageUrl": "https://img.webkubor.online/brand/gham/favicon.svg",
+    "url": "https://gham.webkubor.online/",
+    "source": "官网浏览器标签使用同一烟紫色标识"
+  },
   "free-imgbed": {
     "asset": "free-imgbed/mark-v3.svg",
     "url": "https://github.com/webkubor/free-imgbed",
