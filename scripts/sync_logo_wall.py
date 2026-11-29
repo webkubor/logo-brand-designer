@@ -37,8 +37,11 @@ def load_marks(checkout):
         if project["url"].rstrip("/") in urls:
             raise ValueError(f"{project_id}: duplicate project URL")
         urls.add(project["url"].rstrip("/"))
+        image_url = project.get("imageUrl")
+        if image_url and image_url != f"https://img.webkubor.online/brand/{project_id}/favicon.svg":
+            raise ValueError(f"{project_id}: expected the project's fixed favicon URL")
         marks.append({"id": project_id, "name": project.get("name", details["name"]),
-                      "asset": asset, "url": project["url"]})
+                      "asset": asset, "url": project["url"], "image_url": image_url})
     if not marks:
         raise ValueError("No verified projects found")
     return marks, revision
@@ -48,7 +51,7 @@ def tile(mark, revision, website):
     name = escape(mark["name"], quote=True)
     url = escape(mark["url"], quote=True)
     base = f"https://cdn.jsdelivr.net/gh/webkubor/free-imgbed@{revision}/"
-    asset = base + quote(mark["asset"])
+    asset = escape(mark["image_url"] or base + quote(mark["asset"]), quote=True)
     if website:
         tone = " logo-tile--dark" if mark["id"] in {"wallpaper-generator", "scorecard", "muse-tv"} else ""
         return (
