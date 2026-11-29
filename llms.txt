@@ -1,9 +1,11 @@
 # logo-brand-designer
 
-> 为 AI Agent 提供品牌标识设计、派生应用图标和离线评审的工作流程。
+> 为 AI Agent 提供品牌标识设计、派生应用图标，以及托管、本地和离线评审的工作流程。
 
 - [技能入口](SKILL.md)：设计门槛、品牌资料核对、视觉审核与交付要求。
 - [使用说明](README.md)：安装方法及已有示例。
+- [Logo 工作台](https://museav.top/logo-workstation)：在浏览器发起任务与确认方案。
+- [工作台和 CLI 指南](references/workbench.md)：托管任务接续、本地任务与旧版单任务评审。
 - [复用指南](references/reuse.md)：manifest、评审和截图证据。
 - [manifest 示例](references/manifest-example.json)：素材与来源字段。
 

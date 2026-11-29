@@ -1,4 +1,4 @@
-"""本地 Logo 评审服务。复用 manifest，并把进度和设计确认写入同一个状态文件。"""
+"""启动本地 Logo 评审服务，或用 CLI 接续本地和托管设计任务。"""
 
 import argparse
 import fcntl
@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from build_review import load_manifest
+from hosted_workstation import run_hosted
 from workstation import JOB_ROUTE, PAGE, STEPS, MissingTask, Workstation
 
 
@@ -252,8 +253,12 @@ def run_client(args, parser):
                 "projects": [{"name": args.name, "brief": args.brief}],
             }
         except (OSError, ValueError) as exc:
+            if args.hosted:
+                parser.error("无法读取 --batch 文件，请检查文件路径和 JSON 格式。")
             parser.error(str(exc))
-    elif command != "jobs":
+    if args.hosted:
+        return run_hosted(args, parser, payload)
+    if command not in ("start", "jobs"):
         job = args.job
         if command == "note":
             root = f"{root}/{job}/note" if job else "/api/note"
@@ -289,7 +294,9 @@ def add_client_commands(modes):
     note.add_argument("--stage", choices=(*STEPS, "final"), required=True)
     note.add_argument("--message", required=True)
     for command in (start, jobs, resume, submit, note):
-        command.add_argument("--url", default="http://127.0.0.1:8765")
+        connection = command.add_mutually_exclusive_group()
+        connection.add_argument("--url", default="http://127.0.0.1:8765", help="本机评审地址")
+        connection.add_argument("--hosted", action="store_true", help="连接 MUSE AV 托管工作台")
 
 
 def main():

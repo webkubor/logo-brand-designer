@@ -1,5 +1,5 @@
 name: 提交 Logo 作品 / Submit a logo
-description: 将你用 logo-brand-designer 完成的项目分享至官网展台。
+description: 提交已实装验收的 Logo 案例，核对通过后可加入官网案例。
 title: "[作品] "
 labels: [showcase-submission]
 body:
@@ -21,8 +21,15 @@ body:
     id: logo
     attributes:
       label: Logo 图片直链 / Logo image URL
-      description: 提供公开的 HTTPS 图片直链，例如 GitHub raw URL。链接会显示在展台。
+      description: 提供与实际产品正在使用的版本一致的公开 HTTPS 图片直链。
       placeholder: https://raw.githubusercontent.com/example/project/main/logo.svg
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 实装验收记录 / Deployment verification
+      description: 写出 Logo 当前使用的场景，并提供可核对的产品截图、页面或发布记录。候选和评审记录请保存在工作台。
     validations:
       required: true
   - type: textarea
@@ -38,5 +45,5 @@ body:
       label: 自愿公开 / Consent
       description: 请阅读[法律声明与展示授权](https://webkubor.github.io/logo-brand-designer/legal/)。
       options:
-        - label: 我用过 logo-brand-designer，拥有展示授权，并同意在公开展台展示这些信息。 / I used the skill, have permission to share this work, and agree to public display.
+        - label: 我确认这是已实装验收的标识，拥有展示授权，并同意公开展示。 / I confirm this shipped logo has been verified and I have permission to share it.
           required: true
