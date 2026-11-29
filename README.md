@@ -25,7 +25,15 @@
 3. **确认质感和整体风格。** 分别看材质细节和标识在真实使用场景里的搭配。
 4. **实装验收。** 交付透明 SVG、颜色规范与真实截图。项目和素材库同步后，再登记已上线案例。
 
-[查看分阶段设计与验收](references/design-workflow.md)。本地评审工作台可选，支持形态、配色和定稿记录。
+[查看分阶段设计与验收](references/design-workflow.md)。
+
+## 打开 Logo 工作台
+
+```bash
+python3 scripts/review_workbench.py serve --workspace ./logo-workspace
+```
+
+在浏览器发起设计，或用 CLI 发起、查找和接续同一个任务。单个与批量都支持形态、配色、质感、风格的逐步确认。[工作台与 CLI 使用说明](references/workbench.md)
 
 ## 看一次真实评审
 

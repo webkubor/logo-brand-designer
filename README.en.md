@@ -25,7 +25,15 @@ The offline review tools require Python 3.9+.
 3. Review texture and the overall brand treatment as separate decisions in the intended product surfaces.
 4. Export transparent SVGs, color specifications, and render evidence. Verify the deployed product and asset library before adding a case to the public gallery.
 
-See the [design and acceptance workflow](references/design-workflow.md). The optional local workbench records shape, color, final approval, and feedback.
+See the [design and acceptance workflow](references/design-workflow.md).
+
+## Logo workstation
+
+```bash
+python3 scripts/review_workbench.py serve --workspace ./logo-workspace
+```
+
+Create a design in the browser or start and resume the same task from the CLI. Review shape, color, texture, and style separately for each project, including projects started in a batch. [Workbench and CLI guide](references/workbench.md)
 
 ## A real review session
 
