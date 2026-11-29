@@ -118,6 +118,22 @@ class ReviewCliTests(unittest.TestCase):
         self.assertEqual(record["oldAssetLabel"], "现在使用")
         self.assertEqual(record["reviewProgress"]["current"], "audit")
 
+    def test_brand_studio_accepts_texture_and_style_decisions(self):
+        stages = ["audit", "shape", "color", "texture", "style", "application", "release"]
+        for current in ("texture", "style"):
+            with self.subTest(current=current):
+                self.project["reviewProgress"] = {
+                    "current": current, "decision": "当前方案",
+                    "notes": {"texture": "评审光感。", "style": "在真实界面核对风格。"},
+                }
+                result = self.generate(layout="studio")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                _, _, data = self.bundle()
+                progress = data["projects"][0]["reviewProgress"]
+                self.assertEqual([stage["id"] for stage in progress["stages"]], stages)
+                self.assertEqual(progress["current"], current)
+                self.assertEqual(progress["decision"], "当前方案")
+
     def test_studio_embeds_shape_options_separately_from_current_draft(self):
         option_path = self.delivery / "alternate.svg"
         option_path.write_text(svg('<rect x="64" y="64" width="128" height="128"/>'), encoding="utf-8")

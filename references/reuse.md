@@ -80,10 +80,10 @@ python3 "$SKILL_DIR/scripts/build_review.py" \
 }
 ```
 
-- `brand` 阶段为 `audit` 核对现用、`shape` 黑白轮廓、`color` 锁形配色、`application` 应用验证、`release` 定稿上线。
+- `brand` 阶段为 `audit` 核对现用、`shape` 黑白轮廓、`color` 锁形配色、`texture` 质感、`style` 整体风格、`application` 应用验证、`release` 定稿上线。
 - `app` 阶段为 `layout` 页面布局、`menu` 菜单导航、`interaction` 界面交互、`motion` 动效、`icon` 标识与图标、`acceptance` 整体验收。
 - `include` 省略时接入完整流程。可只选择用户委托的环节。阶段说明用于记录事实和下一步，用户确认仍写进 `userDecisions`。
-- 轮廓或配色阶段有一稿进入用户确认时，填写 `reviewProgress.decision` 为当前方向名，并提供对应 `asset`。页面显示「待你选择」，可确认当前方向或要求调整。其他阶段不显示确认按钮。离线选择保存于本机浏览器，也可复制给 Agent；它不会自动推进阶段或授权发布。Agent 收到选择后核对素材 SHA-256，再将确认写入 `userDecisions` 并更新本阶段记录。
+- 轮廓、配色、质感或整体风格阶段有一稿进入用户确认时，填写 `reviewProgress.decision` 为当前方向名，并提供对应 `asset`。页面显示「待你选择」，可确认当前方向或要求调整。其他阶段不显示确认按钮。离线选择保存于本机浏览器，也可复制给 Agent；它不会自动推进阶段或授权发布。Agent 收到选择后核对素材 SHA-256，再将确认写入 `userDecisions` 并更新本阶段记录。
 - 当前是 `shape` 且已填 `decision` 时，可提供 `shapeOptions` 数组。每项写 `{ "name": "方向名称", "asset": "替代轮廓.svg", "note": "这里要观察的形态细节" }`。排除已通过 `asset` 登记的本轮建议，方案名不得重复。总览会把这些稿按项目平铺，每张都能打开原稿及 24px 预览，并标为探索稿。
 - 截图支持任意比例 PNG/WebP，动效预览可用动画 WebP。图片内嵌。原型链接必须是 HTTP(S)，仅在用户点击后打开。离线页面可查看已内嵌资料，打开原型需其地址可访问。
 - `studio` 模式可先做应用设计记录。应用阶段尚无新标识，或品牌流程只核对现用图时，可以暂缺 `asset` 与 `tokens`。如果有 `oldAsset`，仍会显示现用图及其标签。默认文档式布局仍要求原有素材契约。

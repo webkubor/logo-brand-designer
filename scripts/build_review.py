@@ -33,7 +33,7 @@ LOCAL_URL = re.compile(r"url\(\s*(['\"]?)#(" + IDENT + r")\1\s*\)", re.I)
 COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\Z")
 WORKFLOWS = {
     "brand": {"audit": "核对现用", "shape": "黑白轮廓", "color": "锁形配色",
-              "application": "应用验证", "release": "定稿上线"},
+              "texture": "质感", "style": "整体风格", "application": "应用验证", "release": "定稿上线"},
     "app": {"layout": "页面布局", "menu": "菜单导航", "interaction": "界面交互",
             "motion": "动效", "icon": "标识与图标", "acceptance": "整体验收"},
 }
@@ -283,8 +283,8 @@ def load_review_progress(project, label, root):
         })
     decision = progress.get("decision")
     if decision is not None:
-        require(workflow == "brand" and current in {"shape", "color"},
-                f"{label}.reviewProgress.decision 仅用于轮廓或配色评审")
+        require(workflow == "brand" and current in {"shape", "color", "texture", "style"},
+                f"{label}.reviewProgress.decision 仅用于轮廓、配色、质感或整体风格评审")
         decision = text(decision, f"{label}.reviewProgress.decision")
     shapes = progress.get("shapeOptions", [])
     require(isinstance(shapes, list), f"{label}.reviewProgress.shapeOptions 必须是数组")
@@ -525,9 +525,19 @@ function progressView(progress, onSelect) {
   return block;
 }
 function decisionView(p, onChange) {
-  const {current, decision: direction} = p.reviewProgress;
-  const shape = current === 'shape';
-  const phase = shape ? '黑白轮廓' : '配色';
+  const {current, decision: direction, stages} = p.reviewProgress;
+  const stageIndex = stages.findIndex(stage => stage.id === current);
+  const nextStage = stages[stageIndex + 1];
+  const {phase, briefText, approveText, reviseText, question, followUp} = {
+    shape: {phase: '黑白轮廓', briefText: '这一轮只选形状。', approveText: '确认这个轮廓',
+      reviseText: '继续重画轮廓', question: '这个形状留不留？', followUp: '补新的轮廓方向。'},
+    color: {phase: '配色', briefText: '在已确认的轮廓上选颜色。', approveText: '确认这套颜色',
+      reviseText: '继续调整颜色', question: '这套颜色用不用？', followUp: '继续调整配色。'},
+    texture: {phase: '质感', briefText: '在已确认的形态和配色上比较材质与光感。', approveText: '确认这个质感',
+      reviseText: '继续调整质感', question: '采用这个质感吗？', followUp: '继续比较质感。'},
+    style: {phase: '整体风格', briefText: '看形态、配色和质感放回产品后是否协调。', approveText: '确认整体风格',
+      reviseText: '继续调整风格', question: '采用这套整体风格吗？', followUp: '继续调整整体风格。'},
+  }[current];
   const key = 'logo-review:decision:' + JSON.stringify([p.id, current, p.assets.asset.sha256]);
   let record = null;
   let localSaved = false;
@@ -541,17 +551,16 @@ function decisionView(p, onChange) {
   const box = el('section', undefined, 'studio-decision');
   box.setAttribute('aria-label', '本轮选择与决策');
   const status = el('p', '', 'studio-decision-status');
-  const brief = el('p', shape ? '黑白图只用来选形状。颜色还没开始做。' :
-    '这一轮只选颜色，轮廓沿用已确认的版本。', 'studio-decision-brief');
+  const brief = el('p', briefText, 'studio-decision-brief');
   const rationale = el('p', p.rationale[0] || '', 'studio-decision-rationale');
   rationale.hidden = !p.rationale.length;
   status.setAttribute('aria-live', 'polite');
   const outcome = el('p', '', 'studio-decision-outcome');
   const note = el('p', '', 'studio-decision-note');
   const choiceGroup = el('div', undefined, 'studio-choice-actions');
-  const approve = button(shape ? '确认这个轮廓' : '确认这套颜色', () => save('approve'));
+  const approve = button(approveText, () => save('approve'));
   approve.className = 'studio-primary';
-  const revise = button(shape ? '继续重画轮廓' : '继续调整颜色', () => save('revise'));
+  const revise = button(reviseText, () => save('revise'));
   const undo = button('撤回选择', () => save(null));
   const copyStatus = el('p', '', 'studio-copy-status');
   copyStatus.setAttribute('role', 'status');
@@ -581,12 +590,10 @@ function decisionView(p, onChange) {
     const approved = record?.choice === 'approve';
     status.textContent = !record ? '待你选择' : approved ? '已选定' : '已选择重做';
     status.dataset.state = record?.choice || 'pending';
-    outcome.textContent = !record ? (shape ? '这个形状留不留？' : '这套颜色用不用？') : approved ? '已确认：' + direction : '继续调整：' + direction;
+    outcome.textContent = !record ? question : approved ? '已确认：' + direction : '继续调整：' + direction;
     note.hidden = !record;
-    note.textContent = !record ? '' :
-      (approved && shape ? '下一步：在同一个轮廓上做配色。' :
-        approved ? '下一步：在应用实际入口验证。' :
-          shape ? '下一步：补新的轮廓方向。' : '下一步：继续调整配色。') +
+    const next = approved ? (nextStage ? '下一步是' + nextStage.label + '。' : '本轮选择完成。') : followUp;
+    note.textContent = !record ? '' : next +
       (localSaved ? ' 选择已记在此浏览器，复制给我后我才能继续。' : ' 复制给我，避免关闭页面后丢失。');
     approve.hidden = revise.hidden = Boolean(record);
     copy.hidden = undo.hidden = !record;
@@ -927,8 +934,10 @@ function refresh() {
       v.nextCanvas.dataset.bg = background;
       const draftName = v.p.reviewProgress?.decision;
       if (projectTabs && draftName) {
-        const draftType = v.p.reviewProgress.current === 'shape' ? '黑白轮廓草案' : '配色草案';
-        v.caption.textContent = draftType + ' · ' + draftName;
+        const {current, stages} = v.p.reviewProgress;
+        const labels = {shape: '黑白轮廓', color: '配色'};
+        const phase = labels[current] || stages.find(stage => stage.id === current).label;
+        v.caption.textContent = phase + '草案 · ' + draftName;
       } else {
         const label = projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本');
         v.caption.textContent = label + ' · ' + size + 'px';
