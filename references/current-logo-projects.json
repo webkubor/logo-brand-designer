@@ -51,6 +51,12 @@
     "url": "https://github.com/webkubor/harnessweight",
     "source": "项目 README 使用 brand/assets/lens.svg，与图床标识同形"
   },
+  "muse-tv": {
+    "asset": "muse-tv/mark-v4.svg",
+    "name": "Muse TV",
+    "url": "https://museav-ai.github.io/muse-tv/",
+    "source": "官网页眉和桌面 1.9.1 侧栏使用同一份磨砂银标志，Dock 使用同一标志配冷光底板"
+  },
   "scorecard": {
     "asset": "scorecard/mark-v4.svg",
     "url": "https://scorecard.supercli.site/",
