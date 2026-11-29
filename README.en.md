@@ -2,7 +2,7 @@
 
 **Design a logo with your AI assistant, from monochrome sketches to a transparent SVG.**
 
-An open source skill for Codex, Claude Code, and other compatible assistants. Use it to create a product mark, revisit an existing identity, or adapt a mark to a plugin sidebar or browser tab.
+A design skill for Codex, Claude Code, and other compatible assistants. Use it to create a product mark, revisit an existing identity, or adapt a mark to a plugin sidebar or browser tab.
 
 [![Release](https://img.shields.io/github/v/release/webkubor/logo-brand-designer)](https://github.com/webkubor/logo-brand-designer/releases/latest) [![Tests](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml) [![License](https://img.shields.io/github/license/webkubor/logo-brand-designer)](LICENSE) [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-57348d)](https://webkubor.github.io/logo-brand-designer/)
 
@@ -10,22 +10,22 @@ An open source skill for Codex, Claude Code, and other compatible assistants. Us
 
 ## Quick start
 
-```bash
-npx skills add webkubor/logo-brand-designer
-```
+Import the `.skill` file from a GitHub release you can access, or clone the release and run `./install.sh`.
 
 Ask your assistant:
 
 > Use logo-brand-designer for this project. Read the product brief, show me a few monochrome shapes, and wait for my choice before exploring color. Show the selected mark on light and dark backgrounds and at small sizes.
 
-You can also clone the repo and run `./install.sh`. The offline review tools require Python 3.9+.
+The offline review tools require Python 3.9+.
 
 ## How it works
 
-1. Compare monochrome shapes and record why each direction was kept or dropped.
-2. Keep the chosen outline while trying color treatments on light and dark backgrounds.
-3. Choose options or write feedback in the local review workbench. Notes appear in the timeline.
-4. Export transparent SVGs, color specifications, design notes, and an offline review page. Check small icons in the intended product surface.
+1. Verify the current product identity and theme, then compare monochrome shapes.
+2. Fix the chosen outline and compare palettes with documented rationale, real backgrounds, and small sizes.
+3. Review texture and the overall brand treatment as separate decisions in the intended product surfaces.
+4. Export transparent SVGs, color specifications, and render evidence. Verify the deployed product and asset library before adding a case to the public gallery.
+
+See the [design and acceptance workflow](references/design-workflow.md). The optional local workbench records shape, color, final approval, and feedback.
 
 ## A real review session
 
