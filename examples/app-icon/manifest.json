@@ -1,0 +1,45 @@
+{
+  "projects": [
+    {
+      "id": "forma-corner",
+      "name": "Forma · 切角图标",
+      "sourceFiles": [
+        "assets/mark.svg",
+        {
+          "path": "assets/app-icon.svg",
+          "label": "派生应用图标槽位素材（与 mark.svg 同几何）"
+        },
+        {
+          "path": "assets/app-icon-dark.svg",
+          "label": "深底派生图标：仅把 gA 渐变两端换为深色档，几何未改"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/webkubor/logo-brand-designer",
+          "label": "仓库主页（构建时未联网核验）"
+        }
+      ],
+      "tokens": {
+        "primary": "#4F46E5",
+        "accent": "#5EEAD4",
+        "onLight": "#4F46E5",
+        "onDark": "#5EEAD4",
+        "background": "transparent"
+      },
+      "tokenSources": {
+        "primary": "examples/geometry/build.py 的 gA 渐变起点；本目录 assets/mark.svg 实测取色",
+        "accent": "examples/geometry/build.py 的 gHot 渐变起点；本目录 assets/mark.svg 实测取色",
+        "onLight": "浅底 #FFFFFF 上与 primary 同值",
+        "onDark": "深底 #0D1117 上取 gHot 起点",
+        "background": "SVG 无底色 rect"
+      },
+      "rationale": "方块的一角向外推出，保留在小尺寸图标中可区分的轮廓。",
+      "userDecisions": [],
+      "recommendations": [],
+      "asset": "assets/mark.svg",
+      "iconAsset": "assets/app-icon.svg",
+      "iconDarkAsset": "assets/app-icon-dark.svg"
+    }
+  ]
+}
