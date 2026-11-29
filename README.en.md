@@ -6,17 +6,23 @@ A design skill for Codex, Claude Code, and other compatible assistants. Use it t
 
 [![Release](https://img.shields.io/github/v/release/webkubor/logo-brand-designer)](https://github.com/webkubor/logo-brand-designer/releases/latest) [![Tests](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml) [![License](https://img.shields.io/github/license/webkubor/logo-brand-designer)](LICENSE) [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-57348d)](https://webkubor.github.io/logo-brand-designer/)
 
-[Website and showcase](https://webkubor.github.io/logo-brand-designer/en/) · [Local review workbench](references/workbench.md) · [Changelog](CHANGELOG.md) · [中文](README.md)
+[Logo Workstation](https://museav.top/logo-workstation) · [MUSE AV ecosystem](https://museav.top/ecosystem) · [Changelog](CHANGELOG.md) · [中文](README.md)
 
 ## Quick start
 
-Import the `.skill` file from a GitHub release you can access, or clone the release and run `./install.sh`.
+The current release is **v0.10.0**. Download and import [logo-brand-designer-0.10.0.skill](https://github.com/webkubor/logo-brand-designer/releases/download/v0.10.0/logo-brand-designer-0.10.0.skill), or copy the pinned version to your local skills directory.
+
+```bash
+git clone --branch v0.10.0 --depth 1 https://github.com/webkubor/logo-brand-designer.git logo-brand-designer-0.10.0
+cd logo-brand-designer-0.10.0
+./install.sh --copy
+```
 
 Ask your assistant:
 
 > Use logo-brand-designer for this project. Read the product brief, show me a few monochrome shapes, and wait for my choice before exploring color. Show the selected mark on light and dark backgrounds and at small sizes.
 
-The offline review tools require Python 3.9+.
+The CLI and offline review tools require Python 3.9+. Run `./install.sh --list` to see install locations.
 
 ## How it works
 
@@ -27,21 +33,33 @@ The offline review tools require Python 3.9+.
 
 See the [design and acceptance workflow](references/design-workflow.md).
 
-## Logo workstation
+## Hosted Logo Workstation
+
+Sign in with your MUSE AV account at the [Logo Workstation](https://museav.top/logo-workstation) to start one design or a batch. Share the task UUID with your agent so it can read the brief, submit candidates, and record progress. Reviewers confirm shape, color, texture, and style in the browser.
+
+Create an Agent token with the `logo:design` scope in your [MUSE AV developer settings](https://museav.top/account?tab=developer). Supply it in `MUSEAV_LOGO_AGENT_TOKEN`. Commands with `--hosted` connect to `https://manager.museav.top`.
+
+```bash
+python3 scripts/review_workbench.py start --hosted --name "My project" --brief "Update the app sidebar mark"
+python3 scripts/review_workbench.py jobs --hosted
+python3 scripts/review_workbench.py resume TASK_UUID --hosted
+python3 scripts/review_workbench.py submit TASK_UUID --hosted --stage shape --revision 0 --manifest ./design/shape.json
+python3 scripts/review_workbench.py note --hosted --job TASK_UUID --stage shape --message "Checked the outline at small sizes"
+```
+
+The example uses the shape stage of a new task. For an existing task, read its current `stage` and `revision` with `resume` before submitting. Use `start --hosted --batch projects.json` to create a batch. Submissions upload the candidate SVG contents. See the [workstation and CLI guide](references/workbench.md) for all options.
+
+## Local and legacy review
 
 ```bash
 python3 scripts/review_workbench.py serve --workspace ./logo-workspace
 ```
 
-Create a design in the browser or start and resume the same task from the CLI. Review shape, color, texture, and style separately for each project, including projects started in a batch. [Workbench and CLI guide](references/workbench.md)
-
-## A real review session
-
-This browser screenshot comes from the archived Godbot design exercise. The case preserves three blue and violet concepts and the feedback workflow.
-
-[![Godbot logo concepts and written feedback form](examples/godbot-experiment/screenshots/review.png)](examples/godbot-experiment/README.md)
+Open the loopback address printed in the terminal to create a design, or start, list, and resume tasks from the same CLI. Existing single-task reviews still use [`serve --state`](references/workbench.md#旧版单任务评审). See the [offline review guide](references/reuse.md) for standalone review pages.
 
 ## Brand mark gallery
+
+The gallery features marks that are deployed, accepted, and cleared for public display. Drafts and candidates are reviewed in the workstation.
 
 <!-- logo-wall:start -->
 <table>
@@ -51,6 +69,6 @@ This browser screenshot comes from the archived Godbot design exercise. The case
 </table>
 <!-- logo-wall:end -->
 
-[Brand asset catalog](https://github.com/webkubor/free-imgbed/blob/main/BRAND-ASSETS.md) · [Explore the full showcase](https://webkubor.github.io/logo-brand-designer/en/#cases) · [Skill instructions](SKILL.md) · [Offline review guide](references/reuse.md) · [Submit a project](https://github.com/webkubor/logo-brand-designer/issues/new?template=showcase.yml)
+[Brand asset catalog](https://github.com/webkubor/free-imgbed/blob/main/BRAND-ASSETS.md) · [Explore the full showcase](https://webkubor.github.io/logo-brand-designer/en/#cases) · [Skill instructions](SKILL.md) · [Offline review guide](references/reuse.md)
 
 Code and documentation use the [MIT license](LICENSE). Product marks belong to their respective owners. See the [legal notice](https://webkubor.github.io/logo-brand-designer/legal/).

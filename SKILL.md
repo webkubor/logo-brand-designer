@@ -1,7 +1,7 @@
 ---
 name: logo-brand-designer
 description: "为项目设计或完善品牌标识，交付 design token、理念、透明底 1:1 SVG、离线评审页与真实截图。用于做 logo、重设计、沿用既有 token、主题适配、品牌色核对、logo 验收及保留可复用评审流程；也用于已有定稿 logo 后派生应用图标（侧栏、插件列表、favicon 等宿主槽位）。优先遵循用户输入，核实来源，实际渲染深浅背景的 32px 版本；拒绝平台通用几何图形，候选须过「一个想法/换名测试/记忆点」门槛，交付前必须经视觉模型审核。触发词: logo, 品牌标识, 标识设计, 品牌色, 配色核对, 应用图标, 派生图标, 侧栏图标, 深色侧栏, favicon, 评审页, brand identity"
-version: 0.9.0
+version: 0.10.0
 license: MIT
 author: webkubor
 category: design
@@ -17,9 +17,9 @@ url: https://github.com/webkubor/logo-brand-designer
 
 先明确本次任务是新建品牌、升级现役标识，还是从定稿派生宿主图标。按[分阶段设计与验收](references/design-workflow.md)执行：产品与使用场景 → 黑白形态 → 配色 → 质感 → 整体风格 → 实装验收。只执行用户授权的阶段。按需选看[视觉质量基准](references/visual-quality-bar.md)，提取可验证的视觉原则并结合当前产品试验。
 
-## 流程示例：Godbot 标识重设计
+## 从已实装案例复盘
 
-参考 [Godbot 设计实验](examples/godbot-experiment/README.md)，了解如何记录约束、筛选黑白轮廓、并排试配色，再通过中文评审页比较候选并收集文字建议。对方未采用这套方案，设计过程已归档为技能示例。案例保留了初评与独立评审的分歧，供参考如何记录取舍。形态、蓝紫色范围和候选排序都是本案例的条件。其他委托按各自的产品资料和用户要求开展。
+通过[分阶段设计与验收](references/design-workflow.md)复盘 Chat Mood Gen、Scorecard 和 Muse TV 的配色、质感与实际槽位。设计候选和评审记录留在对应任务的工作台。作品墙记录实装验收通过后获准公开的标识。
 
 ## 先确认生产资料与证据
 
@@ -172,7 +172,7 @@ python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.
 
 脚本只做结构检查（含 SVG 正方形、title/aria、安全子集及引用）；生成成功不等于像素透明或视觉验收通过。真实截图另存交付目录 `screenshots/`，说明来源页面/渲染命令、素材版本、背景/尺寸与实际测试范围，保留 HTML、manifest 和素材。未截图、未测像素或工具失败如实写明，不拿已有图当截图。
 
-用户可选网页、窗口或离线评审。[Logo 工作台](references/workbench.md)支持网页和 CLI 发起单个或批量任务。接到已有任务 ID 时先用 `resume` 读取需求、确认记录和当前版本，再为当前环节用 `submit` 提交候选，请用户在网页确认。CLI 追加的进度与网页建议都进入任务记录。使用工作台时现场验收选中反馈、四阶段确认、刷新恢复和实际入口。批量任务逐项目保留依据和决定。离线评审可以按环节生成独立对照页。
+用户可在 [MUSE AV Logo 工作台](https://museav.top/logo-workstation)、本地工作台或离线页评审。[工作台指南](references/workbench.md)包含单个与批量任务的操作。使用托管工作台时，在 `start`、`jobs`、`resume`、`submit`、`note` 命令中加 `--hosted`。CLI 从 `MUSEAV_LOGO_AGENT_TOKEN` 读取 MUSE AV 账号的 Agent token，所需权限为 `logo:design`。接手任务先用 `resume` 读取需求、确认记录、当前环节及版本，再用 `submit` 提交候选。评审者在浏览器确认形态、配色、质感、风格。CLI 进度和网页建议进入任务记录。现场验收选中反馈、四阶段确认、刷新恢复与实际入口，批量任务逐项目保留依据和决定。
 
 ## 派生应用图标：对比度要按真实相邻面测
 
