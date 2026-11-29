@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo 工作台</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 15px/1.5 system-ui, -apple-system, sans-serif;
+    color: #222922;
+    background: #f6f7f3;
+    --paper: #fff;
+    --line: #dfe4db;
+    --muted: #536154;
+    --accent: #245443;
+    --tint: #e9f2ec;
+    --danger: #963f2d;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body, h1, h2, h3, p, ol, ul, fieldset { margin: 0; }
+  h1, h2, h3 { line-height: 1.25; }
+  h1 { font-size: clamp(1.65rem, 4vw, 2.15rem); letter-spacing: -.035em; }
+  h2 { font-size: 1.16rem; }
+  h3 { font-size: 1rem; }
+  p, li, a, label, legend { overflow-wrap: anywhere; }
+  button, input, textarea { font: inherit; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button, .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--paper);
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled), .button:hover { border-color: var(--accent); }
+  button:disabled { color: var(--muted); opacity: .68; cursor: default; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .primary:hover:not(:disabled) { background: #194435; }
+  .primary:disabled { color: #fff; }
+  .quiet { border-color: transparent; background: transparent; }
+  .danger { color: var(--danger); }
+  .muted { color: var(--muted); }
+  .status { color: var(--accent); font-size: .88rem; }
+  .status[data-error="true"] { color: var(--danger); }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .topbar { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .topbar-inner, .layout { width: min(1440px, calc(100% - 48px)); margin-inline: auto; }
+  .topbar-inner, .split, .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar-inner { min-height: 62px; padding-block: 8px; }
+  .brand { color: inherit; text-decoration: none; font-size: 1.03rem; font-weight: 740; }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(175px, 215px) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+    padding-block: 26px 48px;
+  }
+  .sidebar { min-width: 0; }
+  .sidebar h2 { font-size: .86rem; color: var(--muted); margin: 17px 8px 8px; }
+  #project-links, .job-rows, .stages, #events { padding: 0; list-style: none; }
+  #project-links { display: grid; gap: 3px; }
+  .side-link {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    color: inherit;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    text-decoration: none;
+  }
+  .side-link:hover, .side-link[aria-current="page"] { background: var(--tint); color: var(--accent); }
+  .side-link[aria-current="page"] { border-color: #c8dacf; font-weight: 640; }
+  .side-link small { color: var(--muted); white-space: nowrap; font-size: .75rem; }
+  .page-head { display: grid; gap: 7px; margin-bottom: 18px; }
+  .summary-line, .brief { color: var(--muted); white-space: pre-wrap; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+  #overview-groups { display: grid; gap: 14px; }
+  .batch-head { padding: 12px 15px; border-bottom: 1px solid var(--line); }
+  .batch-head p, .pill { font-size: .82rem; }
+  .job-rows li + li { border-top: 1px solid var(--line); }
+  .job-row { padding: 11px 15px; text-decoration: none; color: inherit; }
+  .job-row:hover { background: #f3f7f3; }
+  .job-row > div { flex: 1 1 150px; min-width: 0; }
+  .job-row strong { color: var(--accent); }
+  .job-row .brief { font-size: .87rem; margin-top: 2px; }
+  .pill { background: #eff2ec; color: var(--muted); border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
+  .pill.complete { background: var(--tint); color: var(--accent); }
+  .empty { padding: 18px; color: var(--muted); }
+  #create-panel { padding: 16px; margin-bottom: 16px; }
+  #project-rows { display: grid; gap: 9px; margin-block: 13px; }
+  .project-row {
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(120px, .7fr) minmax(160px, 1.3fr) auto;
+    gap: 10px;
+    align-items: end;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .project-row legend { padding-inline: 5px; color: var(--muted); font-size: .83rem; }
+  .field { display: grid; gap: 4px; }
+  .field label { font-weight: 620; font-size: .88rem; }
+  .field input, .field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 9px;
+    border: 1px solid #aeb9ad;
+    border-radius: 6px;
+    background: var(--paper);
+    color: inherit;
+  }
+  textarea { resize: vertical; }
+  .project-row textarea { height: 38px; }
+  .actions { justify-content: start; }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .stages button {
+    display: grid;
+    justify-content: stretch;
+    text-align: start;
+    align-content: start;
+    width: 100%;
+    height: 100%;
+    min-height: 61px;
+    padding: 8px 10px;
+  }
+  .stages small { font-weight: 450; color: var(--muted); font-size: .77rem; }
+  .stages [aria-current="step"] { background: var(--tint); color: var(--accent); border-color: #a9c3b4; }
+  .stages [aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
+  .review-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 205px); gap: 16px; align-items: start; }
+  .review, .timeline { min-width: 0; padding: 15px; }
+  .review-head { align-items: flex-start; margin-bottom: 13px; }
+  .review-head p { margin-top: 4px; font-size: .86rem; }
+  .surface { display: flex; flex-wrap: wrap; gap: 3px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
+  .surface button { min-height: 32px; padding: 4px 7px; font-size: .79rem; border-color: transparent; }
+  .surface [aria-pressed="true"] { background: var(--tint); color: var(--accent); }
+  #candidate-set { padding: 0; border: 0; min-inline-size: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 9px; }
+  .cards > .empty { grid-column: 1 / -1; }
+  .cards.final { grid-template-columns: minmax(0, 1fr); }
+  .card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+  label.card { cursor: pointer; }
+  label.card:hover, .card:has(input:checked) { border-color: var(--accent); }
+  .card:has(input:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
+  .card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .swatch {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: #f3f4ef;
+    color: #3f4b41;
+    border-bottom: 1px solid var(--line);
+  }
+  [data-surface="grid"] .swatch {
+    background: #fff conic-gradient(#e4e8df 25%, transparent 0 50%, #e4e8df 0 75%, transparent 0) 0 0 / 16px 16px;
+  }
+  [data-surface="dark"] .swatch { background: #242a26; color: #f3f5ef; border-bottom-color: #242a26; }
+  .art { display: block; width: 100%; max-width: 155px; height: 116px; object-fit: contain; }
+  .final .art { max-width: 240px; height: 174px; }
+  .sizes { display: flex; align-items: end; justify-content: center; gap: 17px; min-height: 53px; margin-top: 6px; }
+  .size { display: grid; justify-items: center; gap: 2px; font-size: .68rem; }
+  .size img { display: block; object-fit: contain; }
+  .card-copy { display: grid; gap: 5px; padding: 10px 11px 12px; }
+  .candidate-name { display: flex; align-items: flex-start; gap: 6px; font-weight: 680; }
+  .candidate-name input { flex: none; margin: 4px 0 0; accent-color: var(--accent); }
+  .candidate-state { font-size: .77rem; color: var(--accent); font-weight: 630; }
+  .rationale { font-size: .86rem; color: var(--muted); }
+  .review-actions, .note, #downloads { margin-top: 14px; }
+  .review-actions { border-top: 1px solid var(--line); padding-top: 13px; }
+  #draft-state { flex: 1 1 150px; font-size: .86rem; }
+  #job-status:not(:empty), #create-status:not(:empty) { margin-bottom: 12px; }
+  .resume { margin-bottom: 16px; padding: 8px 11px; color: var(--muted); font-size: .84rem; }
+  .resume summary { width: fit-content; cursor: pointer; font-weight: 620; }
+  .resume p { margin-top: 6px; }
+  .resume code { overflow-wrap: anywhere; user-select: all; color: var(--accent); }
+  .note { border-top: 1px solid var(--line); padding-top: 13px; }
+  .note button { margin-top: 7px; }
+  .timeline h2 { font-size: .99rem; }
+  #events { max-height: 540px; overflow: auto; margin-top: 8px; }
+  #events li { border-top: 1px solid var(--line); padding-block: 8px; font-size: .86rem; }
+  #events time { display: block; color: var(--muted); font-size: .74rem; margin-bottom: 2px; }
+  #events p { margin-top: 3px; white-space: pre-wrap; }
+  dialog {
+    width: min(450px, calc(100% - 32px));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    color: inherit;
+    background: var(--paper);
+  }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: #1e2c24a0; overflow: hidden; overscroll-behavior: contain; }
+  dialog p { margin-block: 10px 17px; }
+  dialog .actions { justify-content: end; }
+  @media (max-width: 1040px) {
+    .review-grid { grid-template-columns: 1fr; }
+    #events { max-height: 300px; }
+  }
+  @media (max-width: 650px) {
+    .topbar-inner, .layout { width: calc(100% - 24px); }
+    .layout { grid-template-columns: 1fr; padding-top: 14px; gap: 17px; }
+    .sidebar { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .sidebar h2 { margin-top: 6px; }
+    #project-links { display: flex; overflow: auto; padding: 3px; }
+    #project-links li { flex: 0 0 auto; max-width: 80%; }
+    .project-row { grid-template-columns: 1fr; justify-items: start; }
+    .project-row .field { width: 100%; }
+    .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body data-surface="paper">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" id="home" href="?" data-job="">Logo 工作台</a>
+    <button class="primary" id="new-batch" type="button">发起设计</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="项目导航">
+    <a class="side-link" id="overview-link" href="?" data-job="">批次总览</a>
+    <h2>项目</h2>
+    <ul id="project-links"></ul>
+    <p class="status" id="list-status" role="status">正在读取项目…</p>
+  </nav>
+  <main>
+    <section id="overview" aria-labelledby="overview-title">
+      <header class="page-head">
+        <h1 id="overview-title" tabindex="-1">批次总览</h1>
+        <p class="summary-line" id="overview-summary"></p>
+      </header>
+      <section class="panel" id="create-panel" aria-labelledby="create-title" hidden>
+        <div class="split">
+          <h2 id="create-title">发起设计</h2>
+          <button class="quiet" type="button" id="close-create">收起</button>
+        </div>
+        <form id="create-form" method="post" action="/api/jobs" aria-labelledby="create-title">
+          <div id="project-rows"></div>
+          <div class="actions">
+            <button type="button" id="add-project">添加项目</button>
+            <button type="submit" class="primary" id="create-submit">发起设计</button>
+            <small class="muted">每批最多 20 个项目</small>
+          </div>
+        </form>
+      </section>
+      <p class="status" id="create-status" role="status"></p>
+      <div id="overview-groups"></div>
+      <p id="overview-empty" class="panel empty" hidden>还没有项目。可以创建单个项目，也可以把多个项目放在一个批次。</p>
+    </section>
+    <section id="project" aria-labelledby="project-title" hidden>
+      <header class="page-head">
+        <h1 id="project-title" tabindex="-1"></h1>
+        <p class="brief" id="project-brief"></p>
+      </header>
+      <details class="resume panel" id="resume" hidden>
+        <summary>接续任务</summary>
+        <p>任务 ID <code id="resume-id"></code></p>
+        <p><code id="resume-command"></code></p>
+      </details>
+      <nav aria-label="评审阶段"><ol class="stages" id="stages"></ol></nav>
+      <p class="status" id="job-status" role="status"></p>
+      <div class="review-grid" id="review-grid" hidden>
+        <section class="review panel" aria-labelledby="review-title">
+          <div class="split review-head">
+            <div>
+              <h2 id="review-title" tabindex="-1"></h2>
+              <p class="muted" id="review-summary"></p>
+            </div>
+            <div class="surface" role="group" aria-label="预览背景">
+              <button type="button" data-surface-choice="paper" aria-pressed="true">浅色</button>
+              <button type="button" data-surface-choice="grid" aria-pressed="false">透明网格</button>
+              <button type="button" data-surface-choice="dark" aria-pressed="false">深色</button>
+            </div>
+          </div>
+          <form id="decision-form" method="post" aria-labelledby="review-title">
+            <fieldset id="candidate-set">
+              <legend class="sr-only">候选方案</legend>
+              <div class="cards" id="choices"></div>
+            </fieldset>
+            <div class="split review-actions" id="review-actions">
+              <p class="muted" id="draft-state" role="status"></p>
+              <button class="quiet danger" id="reopen" type="button" hidden>撤回本环节确认</button>
+              <button class="primary" id="approve" type="submit" disabled>确认方案</button>
+            </div>
+          </form>
+          <div class="actions" id="downloads" hidden></div>
+          <form class="note" id="note-form" method="post" aria-labelledby="note-label">
+            <div class="field">
+              <label id="note-label" for="note-input">补充建议</label>
+              <textarea id="note-input" name="message" rows="2" maxlength="500" required></textarea>
+            </div>
+            <button type="submit" id="save-note">记录建议</button>
+          </form>
+        </section>
+        <aside class="timeline panel" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">进度记录</h2>
+          <ol id="events"></ol>
+          <p class="muted" id="events-empty" hidden>暂无记录。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+  <form method="dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-description"></p>
+    <div class="actions">
+      <button value="cancel" autofocus>取消</button>
+      <button class="primary" id="confirm-action" value="confirm"></button>
+    </div>
+  </form>
+</dialog>
+<script>
+  'use strict';
+
+  const stageNames = {shape: '形态', color: '配色', texture: '质感', style: '风格'};
+  const stages = Object.keys(stageNames);
+  const batchLimit = 20;
+  const $ = id => document.getElementById(id);
+  const api = '/api/jobs';
+  const jobs = new Map();
+  const details = new Map();
+  const reads = new Map();
+  const writes = new Set();
+  const drafts = new Map();
+  const notes = new Map();
+  const feedback = new Map();
+  const rendered = new Map();
+  let selectedId = null;
+  let viewedStage = null;
+  let listReady = false;
+  let listReading = false;
+  let writeVersion = 0;
+  let creating = false;
+  let rowNumber = 0;
+  let noteKey = '';
+  let pendingConfirmation = null;
+
+  function element(tag, value, className) {
+    const node = document.createElement(tag);
+    if (value != null) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function updateOnChange(key, value, render) {
+    const signature = JSON.stringify(value);
+    if (rendered.get(key) === signature) return;
+    rendered.set(key, signature);
+    render();
+  }
+
+  function status(id, message = '', error = false) {
+    const node = $(id);
+    node.dataset.error = String(error);
+    if (node.textContent !== message) node.textContent = message;
+  }
+
+  function projectURL(id) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('job', id);
+    else url.searchParams.delete('job');
+    return url;
+  }
+
+  function projectLink(id, className) {
+    const link = element('a', null, className);
+    link.href = projectURL(id);
+    link.dataset.job = id;
+    return link;
+  }
+
+  function stageLabel(job) {
+    return job.stage === null ? '已完成' : stageNames[job.stage];
+  }
+
+  function saveSummary(job) {
+    const id = String(job.id);
+    const previous = jobs.get(id);
+    if (previous && previous.revision > job.revision) return;
+    const {candidates, events, ...summary} = job;
+    jobs.set(id, summary);
+  }
+
+  function renderList() {
+    const projects = [...jobs.values()];
+    const list = projects.map(({id, name, brief, batchId, stage}) => ({id, name, brief, batchId, stage}));
+    updateOnChange('project-list', list, () => {
+      const groups = new Map();
+      for (const job of projects) {
+        const key = job.batchId ?? 'job:' + job.id;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(job);
+      }
+      $('project-links').replaceChildren(...projects.map(job => {
+        const row = element('li');
+        const link = projectLink(job.id, 'side-link');
+        link.append(element('span', job.name), element('small', stageLabel(job)));
+        row.append(link);
+        return row;
+      }));
+      $('overview-groups').replaceChildren(...[...groups.values()].map(group => {
+        const batch = element('section', null, 'panel');
+        const header = element('header', null, 'split batch-head');
+        const completed = group.filter(job => job.stage === null).length;
+        header.append(
+          element('h2', group.length === 1 ? group[0].name : group[0].name + ' 等 ' + group.length + ' 个项目'),
+          element('p', completed + ' / ' + group.length + ' 已完成', 'muted')
+        );
+        const rows = element('ul', null, 'job-rows');
+        for (const job of group) {
+          const row = element('li');
+          const link = projectLink(job.id, 'split job-row');
+          const copy = element('div');
+          copy.append(element('strong', job.name));
+          if (job.brief) copy.append(element('p', job.brief, 'brief'));
+          link.append(copy, element('span', stageLabel(job), job.stage === null ? 'pill complete' : 'pill'));
+          row.append(link);
+          rows.append(row);
+        }
+        batch.append(header, rows);
+        return batch;
+      }));
+      const complete = projects.filter(job => job.stage === null).length;
+      $('overview-summary').textContent = projects.length
+        ? groups.size + ' 个批次 · ' + projects.length + ' 个项目 · ' + complete + ' 个已完成'
+        : '';
+    });
+    $('overview-empty').hidden = !listReady || !!projects.length || !$('create-panel').hidden;
+    for (const link of document.querySelectorAll('.sidebar [data-job]')) {
+      if (link.dataset.job === (selectedId || '')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function sameChoice(left, right) {
+    return !!left && !!right && left.id === right.id && left.sha === right.sha;
+  }
+
+  function currentView() {
+    const job = jobs.get(selectedId);
+    if (!job) return null;
+    if (viewedStage && viewedStage !== job.stage && !job.decisions[viewedStage]) viewedStage = null;
+    const stage = viewedStage || job.stage;
+    const snapshot = details.get(selectedId);
+    const detail = snapshot?.revision === job.revision ? snapshot : null;
+    const sameProgress = snapshot?.stage === job.stage &&
+      stages.every(key => (snapshot.decisions[key]?.sha ?? null) === (job.decisions[key]?.sha ?? null));
+    const gallery = detail || (sameProgress ? snapshot : null);
+    const options = gallery?.candidates[stage ?? 'style'] || [];
+    const confirmed = job.decisions[stage ?? 'style'];
+    const key = JSON.stringify([selectedId, stage]);
+    const draft = drafts.get(key);
+    const picked = options.find(option => sameChoice(option, draft));
+    return {job, detail, gallery, stage, options, confirmed, key, draft, picked};
+  }
+
+  function assetURL(value) {
+    if (typeof value !== 'string' || !value) return '';
+    if (/^data:image\/(?:svg\+xml|png|webp|gif|jpeg)(?:;[^,]*)?,/i.test(value)) return value;
+    try {
+      const url = new URL(value, location.href);
+      return /^https?:$/.test(url.protocol) && url.origin === location.origin ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function preview(item, choose, confirmed, checked) {
+    const card = element(choose ? 'label' : 'article', null, 'card');
+    const swatch = element('span', null, 'swatch');
+    const src = assetURL(item.light);
+    if (src) {
+      const image = element('img', null, 'art');
+      image.src = src;
+      image.alt = '';
+      swatch.append(image);
+      const sizes = element('span', null, 'sizes');
+      for (const px of [24, 32]) {
+        const size = element('span', null, 'size');
+        const thumbnail = element('img');
+        thumbnail.src = src;
+        thumbnail.alt = '';
+        thumbnail.width = px;
+        thumbnail.height = px;
+        size.append(thumbnail, element('span', px + ' px'));
+        sizes.append(size);
+      }
+      swatch.append(sizes);
+    } else {
+      swatch.append(element('span', '预览暂不可用'));
+    }
+
+    const copy = element('span', null, 'card-copy');
+    const name = element('span', null, 'candidate-name');
+    const title = element('span', item.name);
+    if (choose) {
+      const radio = element('input');
+      radio.type = 'radio';
+      radio.name = 'candidate';
+      radio.value = item.id;
+      radio.dataset.sha = item.sha;
+      radio.checked = checked;
+      title.id = 'candidate-title-' + choose;
+      radio.setAttribute('aria-labelledby', title.id);
+      name.append(radio);
+    }
+    name.append(title);
+    copy.append(name);
+    if (confirmed) copy.append(element('span', '已确认', 'candidate-state'));
+    if (item.rationale) copy.append(element('span', item.rationale, 'rationale'));
+    card.append(swatch, copy);
+    return card;
+  }
+
+  function renderStages({job, stage}) {
+    updateOnChange('stages', [selectedId, stage, job.stage, job.decisions], () => {
+      const focused = $('stages').contains(document.activeElement) ? document.activeElement.dataset.stage : null;
+      $('stages').replaceChildren(...stages.map(key => {
+        const row = element('li');
+        const button = element('button', stageNames[key]);
+        button.type = 'button';
+        button.dataset.stage = key;
+        button.disabled = key !== job.stage && !job.decisions[key];
+        button.setAttribute('aria-pressed', String(stage === key));
+        if (job.stage === key) button.setAttribute('aria-current', 'step');
+        const label = key === job.stage ? '当前阶段' : job.decisions[key]?.name ?? '待开始';
+        button.append(element('small', label));
+        row.append(button);
+        return row;
+      }));
+      if (job.stage === null && stage) {
+        const row = element('li');
+        const button = element('button', '查看定稿');
+        button.type = 'button';
+        button.dataset.stage = '';
+        row.append(button);
+        $('stages').append(row);
+      }
+      if (focused != null) {
+        const next = [...$('stages').querySelectorAll('button')].find(button => button.dataset.stage === focused);
+        (next && !next.disabled ? next : $('project-title')).focus({preventScroll: true});
+      }
+    });
+  }
+
+  function renderChoices({confirmed, gallery, options, picked, stage}) {
+    const final = stage === null;
+    const items = final ? options.filter(item => sameChoice(item, confirmed)) : options;
+    const itemVersions = items.map(({id, sha}) => [id, sha]);
+    updateOnChange('choices', [selectedId, stage, !!gallery, itemVersions, confirmed], () => {
+      const focused = document.activeElement;
+      const restore = $('choices').contains(focused);
+      $('choices').classList.toggle('final', final);
+      const cards = items.map((item, index) => preview(item, final ? 0 : index + 1, sameChoice(item, confirmed), sameChoice(item, picked)));
+      const empty = !gallery ? '正在读取候选…' : final ? '定稿素材暂不可用。' : '本环节暂无候选。新候选就绪后会自动显示。';
+      $('choices').replaceChildren(...(cards.length ? cards : [element('p', empty, 'empty')]));
+      if (restore) {
+        const next = [...$('choices').querySelectorAll('input')].find(radio => radio.value === focused.value && radio.dataset.sha === focused.dataset.sha);
+        (next || $('review-title')).focus({preventScroll: true});
+      }
+      renderDownloads(final ? items[0] : null);
+    });
+  }
+
+  function renderDownloads(item) {
+    const links = [];
+    if (item) {
+      const light = assetURL(item.light);
+      const dark = assetURL(item.dark);
+      for (const [tone, href, label] of [['light', light, '下载定稿 SVG'], ['dark', dark, '下载深底用 SVG']]) {
+        if (!href || (tone === 'dark' && dark === light) || (href.startsWith('data:') && !href.toLowerCase().startsWith('data:image/svg+xml'))) continue;
+        const link = element('a', label, 'button');
+        link.href = href;
+        link.download = 'logo-' + tone + '.svg';
+        links.push(link);
+      }
+    }
+    $('downloads').replaceChildren(...links);
+    $('downloads').hidden = !links.length;
+  }
+
+  function renderActions(view) {
+    const {confirmed, detail, draft, key, picked, stage} = view;
+    const busy = writes.has(selectedId);
+    $('review-actions').hidden = stage === null;
+    $('reopen').hidden = !confirmed;
+    $('reopen').disabled = busy || !detail;
+    $('approve').disabled = busy || !detail || !picked || sameChoice(picked, confirmed);
+    $('approve').textContent = confirmed ? '确认改选' : '确认' + (stageNames[stage] || '方案');
+    let message = '勾选候选后，可确认本环节。';
+    if (confirmed) message = '已确认：' + confirmed.name;
+    if (picked) {
+      message = sameChoice(picked, confirmed)
+        ? '已确认：' + confirmed.name
+        : '草稿：' + picked.name + (confirmed ? ' · 已确认：' + confirmed.name : ' · 待确认');
+    } else if (draft && detail) {
+      message = '草稿素材已更新，请重新勾选。' + (confirmed ? ' 已确认：' + confirmed.name : '');
+    }
+    if ($('draft-state').textContent !== message) $('draft-state').textContent = message;
+    $('note-form').hidden = stage === null;
+    $('save-note').disabled = busy || !detail;
+    if (noteKey !== key) {
+      noteKey = key;
+      $('note-input').value = notes.get(key) || '';
+      $('note-input').setCustomValidity('');
+    }
+  }
+
+  function renderEvents(events) {
+    updateOnChange('events', [selectedId, events], () => {
+      $('events').replaceChildren(...[...(events || [])].reverse().map(event => {
+        const row = element('li');
+        const date = new Date(event.time);
+        if (event.time && Number.isFinite(date.getTime())) {
+          const time = element('time', date.toLocaleString());
+          time.dateTime = date.toISOString();
+          row.append(time);
+        }
+        const action = {submit: '提交候选', decision: '确认方案', reopen: '撤回确认', note: '补充建议'}[event.kind];
+        const choice = typeof event.choice === 'string' ? event.choice : event.choice?.name;
+        row.append(element('strong', [stageNames[event.stage], action, choice].filter(Boolean).join(' · ') || '项目更新'));
+        if (event.message) row.append(element('p', event.message, 'muted'));
+        return row;
+      }));
+      $('events-empty').hidden = !!events?.length;
+      $('events-empty').textContent = events ? '暂无记录。' : '正在读取记录…';
+    });
+  }
+
+  function renderProject() {
+    const view = currentView();
+    const message = feedback.get(selectedId);
+    $('review-grid').hidden = !view;
+    $('stages').hidden = !view;
+    $('resume').hidden = !view;
+    $('project-title').textContent = view?.job.name || '打开项目';
+    $('project-brief').textContent = view?.job.brief || '';
+    $('project-brief').hidden = !$('project-brief').textContent;
+    status('job-status', message?.text || (view ? '' : '正在读取项目…'), message?.error);
+    if (!view) return;
+    updateOnChange('resume', selectedId, () => {
+      $('resume').open = false;
+      $('resume-id').textContent = selectedId;
+      $('resume-command').textContent = 'python3 scripts/review_workbench.py resume ' + selectedId + ' --url ' + location.origin;
+    });
+    renderStages(view);
+    $('review-title').textContent = view.stage === null ? '已确认定稿' : stageNames[view.stage] + '候选';
+    $('review-summary').textContent = view.stage === null
+      ? view.confirmed?.name || ''
+      : (view.detail ? view.options.length + ' 个候选' : '正在读取候选…') +
+        (view.job.stage && view.stage !== view.job.stage ? ' · 当前进行到' + stageNames[view.job.stage] : '');
+    renderChoices(view);
+    renderActions(view);
+    renderEvents(details.get(selectedId)?.events);
+  }
+
+  function render() {
+    $('overview').hidden = !!selectedId;
+    $('project').hidden = !selectedId;
+    renderList();
+    if (selectedId) renderProject();
+  }
+
+  async function request(path, {body, signal} = {}) {
+    const options = body
+      ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}
+      : {cache: 'no-store', signal};
+    const response = await fetch(path, options);
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const reason = typeof data?.error === 'string' ? data.error : data?.message;
+      throw new Error(reason || '请求失败（' + response.status + '）');
+    }
+    if (!data) throw new Error('服务未返回有效数据。');
+    return data;
+  }
+
+  const jobPath = id => api + '/' + encodeURIComponent(id);
+
+  async function readList() {
+    if (listReading || writes.size || creating) return;
+    listReading = true;
+    const version = writeVersion;
+    try {
+      const result = await request(api);
+      if (version !== writeVersion) return;
+      for (const job of result.jobs) saveSummary(job);
+      listReady = true;
+      status('list-status', jobs.size ? '' : '暂无项目');
+      render();
+    } catch (error) {
+      if (version === writeVersion) status('list-status', '项目列表读取失败。' + error.message, true);
+    } finally {
+      listReading = false;
+    }
+  }
+
+  async function readJob(id) {
+    if (reads.has(id) || writes.has(id)) return;
+    const controller = new AbortController();
+    reads.set(id, controller);
+    try {
+      const job = await request(jobPath(id), {signal: controller.signal});
+      if (reads.get(id) !== controller || jobs.get(id)?.revision > job.revision) return;
+      saveSummary(job);
+      details.set(id, job);
+      if (feedback.get(id)?.fromRead) feedback.delete(id);
+      render();
+    } catch (error) {
+      if (reads.get(id) !== controller) return;
+      if (!feedback.has(id) || feedback.get(id).fromRead) {
+        feedback.set(id, {text: '项目读取失败。' + error.message, error: true, fromRead: true});
+      }
+      if (selectedId === id) renderProject();
+    } finally {
+      if (reads.get(id) === controller) reads.delete(id);
+    }
+  }
+
+  async function poll() {
+    await readList();
+    if (selectedId && (!details.has(selectedId) || details.get(selectedId).revision !== jobs.get(selectedId)?.revision)) {
+      void readJob(selectedId);
+    }
+  }
+
+  function openJob(id, {push = false, focus = false} = {}) {
+    if (push && id !== selectedId) history.pushState(null, '', projectURL(id));
+    if (id !== selectedId) viewedStage = null;
+    selectedId = id;
+    render();
+    if (focus) $(id ? 'project-title' : 'overview-title').focus();
+    if (id) void readJob(id);
+  }
+
+  function clearDrafts(id, stage, downstream) {
+    const start = stages.indexOf(stage);
+    const affected = downstream ? stages.slice(start) : [stage];
+    for (const key of affected) drafts.delete(JSON.stringify([id, key]));
+  }
+
+  async function writeJob(id, action, body, onSuccess, message) {
+    if (writes.has(id)) return;
+    writeVersion += 1;
+    writes.add(id);
+    reads.get(id)?.abort();
+    reads.delete(id);
+    feedback.set(id, {text: '正在保存…'});
+    if (selectedId === id) renderProject();
+    try {
+      const updated = await request(jobPath(id) + '/' + action, {body});
+      saveSummary(updated);
+      onSuccess();
+      const next = action === 'note' ? '' : updated.stage === null
+        ? ' · 评审已完成'
+        : ' · 当前阶段：' + stageNames[updated.stage];
+      feedback.set(id, {text: message + next});
+    } catch (error) {
+      feedback.set(id, {text: '保存失败。' + error.message, error: true});
+    } finally {
+      writes.delete(id);
+      render();
+      void readJob(id);
+    }
+  }
+
+  function confirmStage({id, action, body, choice}) {
+    const reopen = action === 'reopen';
+    const stage = stageNames[body.stage];
+    pendingConfirmation = {id, action, body};
+    $('confirm-title').textContent = reopen ? '撤回' + stage + '确认？' : '改选为「' + choice + '」？';
+    $('confirm-description').textContent = reopen
+      ? '撤回后，本环节会回到待确认。后续阶段的确认结果和候选都会清空。'
+      : '改选后，后续阶段的确认结果和候选都会清空。';
+    $('confirm-action').textContent = reopen ? '撤回确认' : '确认改选';
+    $('confirm-dialog').returnValue = 'cancel';
+    $('confirm-dialog').showModal();
+  }
+
+  function submitStage(id, action, body) {
+    const latest = jobs.get(id);
+    if (latest?.revision !== body.revision) {
+      feedback.set(id, {text: '项目已更新，请检查当前阶段后再确认。', error: true});
+      render();
+      void readJob(id);
+      return;
+    }
+    const reopen = action === 'reopen';
+    const revising = reopen || !!latest.decisions[body.stage];
+    void writeJob(id, action, body, () => {
+      clearDrafts(id, body.stage, revising);
+      if (selectedId === id && (!viewedStage || viewedStage === body.stage)) viewedStage = null;
+    }, stageNames[body.stage] + (reopen ? '确认已撤回' : '方案已确认'));
+  }
+
+  function addProject(focus = false) {
+    if ($('project-rows').childElementCount >= batchLimit) return;
+    const row = element('fieldset', null, 'project-row');
+    row.append(element('legend'));
+    for (const [name, label, tag] of [['name', '项目名称', 'input'], ['brief', '设计简报', 'textarea']]) {
+      const field = element('div', null, 'field');
+      const input = element(tag);
+      input.id = 'project-' + name + '-' + rowNumber;
+      input.name = name;
+      input.required = true;
+      input.maxLength = name === 'name' ? 100 : 3000;
+      if (tag === 'textarea') input.rows = 1;
+      const caption = element('label', label);
+      caption.htmlFor = input.id;
+      field.append(caption, input);
+      row.append(field);
+    }
+    rowNumber += 1;
+    const remove = element('button', '移除', 'quiet');
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      const neighbor = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      updateProjectRows();
+      (neighbor?.querySelector('input') || $('add-project')).focus();
+    });
+    row.append(remove);
+    $('project-rows').append(row);
+    updateProjectRows();
+    if (focus) row.querySelector('input').focus();
+  }
+
+  function updateProjectRows() {
+    const rows = [...$('project-rows').children];
+    for (const [index, row] of rows.entries()) {
+      row.disabled = creating;
+      row.querySelector('legend').textContent = '项目 ' + (index + 1);
+      const remove = row.querySelector('button');
+      remove.disabled = rows.length === 1;
+      remove.setAttribute('aria-label', '移除项目 ' + (index + 1));
+    }
+    $('add-project').disabled = creating || rows.length >= batchLimit;
+    $('create-submit').disabled = creating;
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-job]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openJob(link.dataset.job || null, {push: true, focus: true});
+  });
+
+  $('new-batch').addEventListener('click', () => {
+    if (!creating) status('create-status');
+    $('create-panel').hidden = false;
+    openJob(null, {push: true});
+    $('project-rows').querySelector('input:not(:disabled)')?.focus();
+  });
+  $('close-create').addEventListener('click', () => {
+    $('create-panel').hidden = true;
+    renderList();
+    $('new-batch').focus();
+  });
+  $('add-project').addEventListener('click', () => addProject(true));
+  $('create-form').addEventListener('input', event => event.target.setCustomValidity(''));
+  $('create-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (creating) return;
+    const projects = [];
+    for (const row of $('project-rows').children) {
+      const name = row.querySelector('[name="name"]');
+      const brief = row.querySelector('[name="brief"]');
+      const empty = [name, brief].find(input => !input.value.trim());
+      if (empty) {
+        empty.setCustomValidity(empty === name ? '请输入项目名称。' : '请输入设计简报。');
+        empty.reportValidity();
+        return;
+      }
+      projects.push({name: name.value.trim(), brief: brief.value.trim()});
+    }
+    creating = true;
+    writeVersion += 1;
+    updateProjectRows();
+    status('create-status', '正在发起设计…');
+    try {
+      const result = await request(api, {body: {projects}});
+      for (const job of result.jobs) saveSummary(job);
+      listReady = true;
+      $('create-panel').hidden = true;
+      $('project-rows').replaceChildren();
+      addProject();
+      status('create-status', '已发起 ' + result.jobs.length + ' 个设计项目。');
+      status('list-status');
+      render();
+      if (!selectedId) {
+        const first = [...$('overview-groups').querySelectorAll('[data-job]')].find(link => link.dataset.job === String(result.jobs[0]?.id));
+        (first || $('overview-title')).focus();
+      }
+    } catch (error) {
+      status('create-status', '发起设计失败。' + error.message, true);
+    } finally {
+      creating = false;
+      updateProjectRows();
+    }
+  });
+
+  $('stages').addEventListener('click', event => {
+    const button = event.target.closest('button[data-stage]');
+    if (!button) return;
+    const stage = button.dataset.stage;
+    viewedStage = stage === jobs.get(selectedId)?.stage ? null : stage || null;
+    renderProject();
+  });
+
+  const surfaceButtons = [...document.querySelectorAll('[data-surface-choice]')];
+  for (const button of surfaceButtons) {
+    button.addEventListener('click', () => {
+      document.body.dataset.surface = button.dataset.surfaceChoice;
+      for (const control of surfaceButtons) control.setAttribute('aria-pressed', String(control === button));
+    });
+  }
+
+  $('choices').addEventListener('change', event => {
+    const view = currentView();
+    if (!view || !event.target.matches('input[name="candidate"]')) return;
+    const picked = view.options.find(item => String(item.id) === event.target.value && item.sha === event.target.dataset.sha);
+    if (!picked) return;
+    drafts.set(view.key, {id: picked.id, sha: picked.sha});
+    renderActions({...view, picked});
+  });
+
+  $('decision-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const view = currentView();
+    if (!view?.stage || !view.detail || !view.picked || sameChoice(view.picked, view.confirmed) || writes.has(selectedId)) return;
+    const body = {revision: view.job.revision, stage: view.stage, candidate: view.picked.id, sha: view.picked.sha};
+    if (view.confirmed) confirmStage({id: selectedId, action: 'decision', body, choice: view.picked.name});
+    else submitStage(selectedId, 'decision', body);
+  });
+
+  $('reopen').addEventListener('click', () => {
+    const view = currentView();
+    if (!view?.stage || !view.confirmed || !view.detail || writes.has(selectedId)) return;
+    confirmStage({id: selectedId, action: 'reopen', body: {revision: view.job.revision, stage: view.stage}});
+  });
+
+  $('confirm-dialog').addEventListener('close', () => {
+    const decision = $('confirm-dialog').returnValue;
+    $('confirm-dialog').returnValue = '';
+    if (decision === 'confirm' && pendingConfirmation) {
+      const {id, action, body} = pendingConfirmation;
+      submitStage(id, action, body);
+    }
+    pendingConfirmation = null;
+  });
+
+  $('note-input').addEventListener('input', event => {
+    event.target.setCustomValidity('');
+    notes.set(noteKey, event.target.value);
+  });
+  $('note-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const view = currentView();
+    if (!view?.stage || !view.detail || writes.has(selectedId)) return;
+    const input = $('note-input');
+    const typed = input.value;
+    const message = typed.trim();
+    if (!message) {
+      input.setCustomValidity('请输入建议。');
+      input.reportValidity();
+      return;
+    }
+    void writeJob(selectedId, 'note', {stage: view.stage, message}, () => {
+      if (notes.get(view.key) !== typed) return;
+      notes.delete(view.key);
+      if (noteKey === view.key) input.value = '';
+    }, '建议已记录');
+  });
+
+  const jobFromURL = () => new URL(location.href).searchParams.get('job') || null;
+  for (const id of ['home', 'overview-link']) $(id).href = projectURL(null);
+  addProject();
+  openJob(jobFromURL());
+  void readList();
+  window.addEventListener('popstate', () => openJob(jobFromURL(), {focus: true}));
+  window.setInterval(() => {
+    if (!document.hidden) void poll();
+  }, 4000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void poll();
+  });
+</script>
+</body>
+</html>

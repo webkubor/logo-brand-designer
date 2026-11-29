@@ -1,4 +1,42 @@
-# 本地 Logo 评审工作台
+# Logo 工作台
+
+人和 AI 可以通过网页或 CLI 发起任务，并用同一个任务 ID 接续。工作台保存每个项目的需求、候选、阶段确认与建议。批次里的项目共享批次 ID，各自推进。
+
+## 启动工作台
+
+在仓库目录用 Python 3.9+ 运行：
+
+```bash
+python3 scripts/review_workbench.py serve --workspace ./logo-workspace
+```
+
+打开终端显示的地址。点「发起设计」录入名称和需求。添加多个项目后可以一起发起。打开已有项目可以查看任务 ID 与接续命令。进度保存在工作目录的 `designs.sqlite3`，用同一目录重启即可恢复。服务监听本机 `127.0.0.1`，同一电脑的浏览器与 CLI 共用地址。
+
+## 用 CLI 发起和接续
+
+```bash
+python3 scripts/review_workbench.py start --name "我的项目" --brief "更新应用侧栏标识，沿用深色工作台"
+python3 scripts/review_workbench.py start --batch projects.json
+python3 scripts/review_workbench.py jobs
+python3 scripts/review_workbench.py resume TASK_ID
+```
+
+`projects.json` 是对象数组，例如 `[{"name":"项目 A","brief":"设计需求"},{"name":"项目 B","brief":"设计需求"}]`。如果服务运行在其他本机端口，在命令后加 `--url http://127.0.0.1:端口`。网页创建和 CLI 创建都返回相同类型的任务记录。AI 根据 `resume` 的需求、当前 `stage`、已确认方案和 `revision` 继续设计。
+
+## 提交候选和确认
+
+按[评审 manifest](reuse.md)为当前项目和环节准备候选。清单内的 `projects` 表示该**轮的一组方案**，与发起任务时的批次是两回事。为每个方案提供 SVG、编号、名称、设计理由和 token。工作台将候选的实际 SVG 和设计理由保存在任务中，源文件之后的修改需要重新提交才会进入评审。
+
+```bash
+python3 scripts/review_workbench.py submit TASK_ID --stage shape --revision 0 --manifest ./design/shape.json
+python3 scripts/review_workbench.py note --job TASK_ID --stage shape --message "已按当前侧栏尺寸检查轮廓"
+```
+
+网页同屏对比候选，先选中，再点击确认。确认顺序为形态 `shape`、配色 `color`、质感 `texture`、风格 `style`。每轮提交前重新读取 `revision`。配色从已确认 SVG 直接调整，保留其路径、视口和几何属性。更换或撤回前序选择时，受影响的后序方案和确认失效，历史决定仍可在进度记录中回看。
+
+切换预览背景时使用同一份标识。确认风格后，可下载该方案的 SVG，独立深底变体单列。项目实装、图床和对外展示审批按[分阶段设计与验收](design-workflow.md)执行。
+
+## 旧版单任务评审
 
 用一个浏览器页面看形态、配色和最终确认。页面从本地读取评审 manifest，进度和选择保存到独立 JSON。服务用 Python 3.9+ 标准库，运行于 macOS 或 Linux。
 
