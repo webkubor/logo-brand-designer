@@ -2,7 +2,7 @@
 
 **从黑白轮廓到透明底 SVG，和你的 AI 助手一起把 Logo 做出来。**
 
-这是给 Codex、Claude Code 等 AI 助手使用的开源技能。适合给新产品设计 Logo、更新旧标识，或把现有标识适配到插件侧栏和浏览器标签。
+这是给 Codex、Claude Code 等 AI 助手使用的设计技能。适合给新产品设计 Logo、更新旧标识，或把现有标识适配到插件侧栏和浏览器标签。
 
 [![Release](https://img.shields.io/github/v/release/webkubor/logo-brand-designer)](https://github.com/webkubor/logo-brand-designer/releases/latest) [![Tests](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml) [![License](https://img.shields.io/github/license/webkubor/logo-brand-designer)](LICENSE) [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-57348d)](https://webkubor.github.io/logo-brand-designer/)
 
@@ -10,22 +10,22 @@
 
 ## 开始设计
 
-```bash
-npx skills add webkubor/logo-brand-designer
-```
+从有访问权限的 GitHub Release 下载 `.skill` 文件导入。也可以克隆对应版本后运行 `./install.sh`。
 
 安装后，在项目里告诉你的 AI 助手：
 
 > 用 logo-brand-designer 给这个项目设计 Logo。先读产品介绍，给我几种黑白轮廓。等我选定形态后再试配色，最后给我看深浅背景和小尺寸的效果。
 
-也可以克隆仓库运行 `./install.sh`，用 `./install.sh --list` 查看安装位置。离线评审工具需要 Python 3.9+。
+用 `./install.sh --list` 查看安装位置。离线评审工具需要 Python 3.9+。
 
 ## 从候选到交付
 
-1. **选形。** 并排比较黑白候选，记下识别点和淘汰理由。
-2. **定色。** 保持轮廓，比较不同配色在深浅背景上的表现。
-3. **评审。** 打开本地工作台选方案，也可以直接写修改建议，保存到时间线。
-4. **交付。** 导出透明底 SVG、颜色规范、设计说明和离线评审页。按插件、应用或浏览器的实际使用场景检查小图。
+1. **看产品、选形。** 核对实际使用的标识与主题背景，再并排比较黑白候选。
+2. **定色。** 保持已选轮廓，比较配色依据、实际底色和小尺寸效果。
+3. **确认质感和整体风格。** 分别看材质细节和标识在真实使用场景里的搭配。
+4. **实装验收。** 交付透明 SVG、颜色规范与真实截图。项目和素材库同步后，再登记已上线案例。
+
+[查看分阶段设计与验收](references/design-workflow.md)。本地评审工作台可选，支持形态、配色和定稿记录。
 
 ## 看一次真实评审
 
