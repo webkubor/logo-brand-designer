@@ -10,11 +10,11 @@
 
 ## 开始设计
 
-当前发布版为 **v0.10.0**。下载并导入 [logo-brand-designer-0.10.0.skill](https://github.com/webkubor/logo-brand-designer/releases/download/v0.10.0/logo-brand-designer-0.10.0.skill)，或把指定版本复制到本机的技能目录。
+当前发布版为 **v0.10.1**。下载并导入 [logo-brand-designer-0.10.1.skill](https://github.com/webkubor/logo-brand-designer/releases/download/v0.10.1/logo-brand-designer-0.10.1.skill)，或把指定版本复制到本机的技能目录。
 
 ```bash
-git clone --branch v0.10.0 --depth 1 https://github.com/webkubor/logo-brand-designer.git logo-brand-designer-0.10.0
-cd logo-brand-designer-0.10.0
+git clone --branch v0.10.1 --depth 1 https://github.com/webkubor/logo-brand-designer.git logo-brand-designer-0.10.1
+cd logo-brand-designer-0.10.1
 ./install.sh --copy
 ```
 

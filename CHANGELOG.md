@@ -1,5 +1,27 @@
 # 更新记录
 
+## [0.10.1] - 2026-11-30
+
+### 新增特性
+
+- 技能包收录 GHAM 烟紫色标识的实装案例，涵盖登录页、登录后侧栏和浏览器标签验证。
+
+### 体验与性能优化
+
+- 技能按四步交付：确认定稿，获准后上线实测，只归档现役标识，作品墙一项目一卡直链官网。
+
+### 缺陷修复
+
+- 中英文 README 的下载入口已指向包含新流程的技能包。
+
+### 破坏性变更与迁移
+
+- 兼容已有工作台、CLI 和评审记录。
+
+### 安装与升级
+
+下载并导入 [logo-brand-designer-0.10.1.skill](https://github.com/webkubor/logo-brand-designer/releases/download/v0.10.1/logo-brand-designer-0.10.1.skill)。
+
 ## [0.10.0] - 2026-11-29
 
 - `start`、`jobs`、`resume`、`submit` 和 `note` 新增 `--hosted`，支持在 MUSE AV 托管工作台发起和接续任务、提交 SVG 候选及记录进度。
