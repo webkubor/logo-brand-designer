@@ -29,7 +29,7 @@ The CLI and offline review tools require Python 3.9+. Run `./install.sh --list` 
 1. Verify the current product identity and theme, then compare monochrome shapes.
 2. Fix the chosen outline and compare palettes with documented rationale, real backgrounds, and small sizes.
 3. Review texture and the overall brand treatment as separate decisions in the intended product surfaces.
-4. Export transparent SVGs, color specifications, and render evidence. Verify the deployed product and asset library before adding a case to the public gallery.
+4. Confirm the final design and export the transparent SVG, color specifications, and render evidence. After an authorized release, verify each live placement and archive only the assets in use. Add one gallery card per project, linking directly to its official site.
 
 See the [design and acceptance workflow](references/design-workflow.md).
 
@@ -60,6 +60,8 @@ Open the loopback address printed in the terminal to create a design, or start, 
 ## Brand mark gallery
 
 The gallery features marks that are deployed, accepted, and cleared for public display. Drafts and candidates are reviewed in the workstation.
+
+**GHAM** approved the smoke-purple H, then verified it on the production sign-in page, signed-in sidebar, and browser tab. The image library contains the two assets in active use. The GHAM card below opens the official site. [Transparent mark](https://img.webkubor.online/brand/gham/logo.svg) · [Browser tab icon](https://img.webkubor.online/brand/gham/favicon.svg) · [Delivery workflow](SKILL.md#上线验收与现役归档)
 
 <!-- logo-wall:start -->
 <table>

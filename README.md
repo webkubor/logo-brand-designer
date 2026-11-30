@@ -29,7 +29,7 @@ cd logo-brand-designer-0.10.0
 1. **看产品、选形。** 核对实际使用的标识与主题背景，再并排比较黑白候选。
 2. **定色。** 保持已选轮廓，比较配色依据、实际底色和小尺寸效果。
 3. **确认质感和整体风格。** 分别看材质细节和标识在真实使用场景里的搭配。
-4. **实装验收。** 交付透明 SVG、颜色规范与真实截图。项目和素材库同步后，再登记已上线案例。
+4. **确认定稿并实装。** 交付透明 SVG、颜色规范与真实截图。获准发布后逐个核对线上使用位置，只把现役标识归档到图床。作品墙一项目一卡，点击直达项目官网。
 
 [查看分阶段设计与验收](references/design-workflow.md)。
 
@@ -60,6 +60,8 @@ python3 scripts/review_workbench.py serve --workspace ./logo-workspace
 ## 品牌标识作品墙
 
 作品墙收录已实装、验收并获准公开的标识。草稿和候选方案在工作台评审。
+
+**GHAM** 选定烟紫斜梁 H 后，实测了生产登录页、登录后侧栏和浏览器标签。图床只归档这两份现役文件。下方 GHAM 卡片直达项目官网。[透明 Logo](https://img.webkubor.online/brand/gham/logo.svg) · [标签图标](https://img.webkubor.online/brand/gham/favicon.svg) · [完整交付流程](SKILL.md#上线验收与现役归档)
 
 <!-- logo-wall:start -->
 <table>
