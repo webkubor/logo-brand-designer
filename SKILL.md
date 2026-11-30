@@ -11,9 +11,9 @@ url: https://github.com/webkubor/logo-brand-designer
 
 # Logo 品牌设计师
 
-交付 **design token + 设计理念 + 完整 SVG**，保留独立评审 HTML、manifest、原始素材与真实截图。用户提供的 token、理念和已有 SVG 是首要设计输入。先理解和沿用；确需调整时解释具体原因，区分保留与新建议，不用个人审美覆盖用户要求。
+交付 **design token + 设计理念 + 完整 SVG**，保留 manifest、原始素材与实际渲染证据。评审网页和工作台由用户选择。用户提供的 token、理念和已有 SVG 是首要设计输入。先理解和沿用；确需调整时解释具体原因，区分保留与新建议，不用个人审美覆盖用户要求。
 
-本 skill 可独立使用，脚本与参考资料均相对本目录定位。一行委托、manifest 契约与截图证据格式见 [references/reuse.md](references/reuse.md)。
+本 skill 可独立使用，配套有离线评审页、本地与托管工作台和在用作品展台。脚本与参考资料均相对本目录定位。一行委托、manifest 契约与截图证据格式见 [references/reuse.md](references/reuse.md)。
 
 先明确本次任务是新建品牌、升级现役标识，还是从定稿派生宿主图标。按[分阶段设计与验收](references/design-workflow.md)执行：产品与使用场景 → 黑白形态 → 配色 → 质感 → 整体风格 → 实装验收。只执行用户授权的阶段。按需选看[视觉质量基准](references/visual-quality-bar.md)，提取可验证的视觉原则并结合当前产品试验。
 
@@ -139,6 +139,7 @@ url: https://github.com/webkubor/logo-brand-designer
 1. **颜色有依据**：解释色彩如何服务品牌气质、场景和区分度，区分已有规范与新提案；品牌色不必强行等于警告或待办等状态色，状态色也不因好看就改语义。
 2. **先盘点再定**：核对实际页面的主题色和区域。已有主题作为约束，新品牌则用不同色系探索定位。开放式配色默认同页给四组有辨识度的方向，用户指定范围时按指定范围出图。
 3. **建立色彩层级**：写清主色、辅色、明度、色度和面积角色。为每组给出来源或原理、适用场景和取舍，用真实底色与小尺寸验证。色彩方法和案例见[分阶段设计与验收](references/design-workflow.md)。
+   形态、配色和质感的判断方法可查[色彩与视觉依据](references/visual-foundations.md)，标识与主题色在产品里怎样配合见[真实品牌语言案例](references/brand-language-cases.md)。
 4. **单色先检验**：验证轮廓脱色后是否仍可识别，再评估颜色如何增强个性；黑白测试不代表最终只能用黑白。
 5. **记录并对齐 token**：把已批准的品牌色与用途写进真源，各端按场景消费；标志专用色可以存在，但需记录用途，不得声称界面已有或擅自更改状态含义。
 
@@ -160,19 +161,41 @@ url: https://github.com/webkubor/logo-brand-designer
 </svg>
 ```
 
-## 保留独立评审页与截图
+## 可选评审服务
 
-先读 [references/reuse.md](references/reuse.md)，按 [manifest-example.json](references/manifest-example.json) 填入真实资料（示例素材需自行提供）。在任何项目里使用标准库脚本，Python 3.9+，无第三方依赖：
+按用户选择交付。用户说「只要结果」或未选择 UI 时，交付素材与检验记录。用户提出做交互页面时，直接生成，无需再次询问。
+
+接手时先确认用户要做的服务、评审方式和项目数量。项目范围能从对话或源码确定时直接开始；可跳过的设计服务由用户选择。
+
+- **品牌标识**：核对产品现用图与位置，探索黑白轮廓，确认形态后锁形做配色。再做应用验证，最后记录定稿、实际替换和发布。用证据说明每次取舍。
+- **应用设计**：按 `ui-design` 协作。先写清谁在什么场景用、进页面要完成什么、完成时能看到什么。用这条路径定页面结构、主视觉和菜单，再逐项处理关键交互、图标和动效。用可打开的原型验证首次使用流程，在实际宿主检查图标尺寸和动效降级。
+- **单个或批量**：一份清单可以只有一个项目，也可以收多款。每个项目有独立的当前阶段、证据、确认记录与下一步；同阶段可并行，选择和上线逐个确认。用户已确认的项目与尚未确认的项目可处在不同阶段。
+
+| 用户想要什么 | 选项 |
+| --- | --- |
+| 看最终结果 | 展示实际渲染的标识，交付 SVG、色值、理念、来源与检验记录。 |
+| 自己切项目、比新旧、看大小 | 选择**离线交互评审**。打开一个 HTML 文件，切换背景与尺寸、查阅设计记录、下载 SVG 或复制反馈。 |
+| 持续看进度、提交意见、分阶段确认 | 选择[托管或本地 Logo 工作台](references/workbench.md)。用户选用后才启动本机服务或创建托管任务。 |
+
+离线交互评审使用 [manifest 契约](references/reuse.md)：
 
 ```bash
-python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.json" --out "$DELIVERY_DIR/review.html"
+python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.json" --out "$DELIVERY_DIR/review.html" --layout studio
 ```
 
-`SKILL_DIR` 为当前实际 skill 目录。`projects` 支持首次设计无 `oldAsset`、可选 `darkAsset` 和 SVG/PNG/WebP；所有素材及本地来源路径相对 manifest 目录，禁止逃逸。HTML 内嵌素材，离线支持浅/深/棋盘和 32/64/128 切换、来源与理念、素材/JSON 下载及含实际 SVG 的完整任务复制。`userDecisions` 与 `recommendations` 分别记录已给定/确认与未确认建议。复制须检查结果，失败显示手动复制入口，不能宣称成功。
+`SKILL_DIR` 为当前实际 skill 目录。`projects` 支持首次设计无 `oldAsset`、可选 `darkAsset` 和 SVG/PNG/WebP；所有素材及本地来源路径相对 manifest 目录，禁止逃逸。`userDecisions` 与 `recommendations` 分别记录已给定/确认与未确认建议。复制须检查结果，失败显示手动复制入口，不能宣称成功。
 
-脚本只做结构检查（含 SVG 正方形、title/aria、安全子集及引用）；生成成功不等于像素透明或视觉验收通过。真实截图另存交付目录 `screenshots/`，说明来源页面/渲染命令、素材版本、背景/尺寸与实际测试范围，保留 HTML、manifest 和素材。未截图、未测像素或工具失败如实写明，不拿已有图当截图。
+真实截图另存交付目录 `screenshots/`，说明来源页面/渲染命令、素材版本、背景/尺寸与实际测试范围。未截图、未测像素或工具失败如实写明，不拿已有图当截图。
+
+用户核对「现在用的图标」时，从实际加载资源或发布包取证。只有核对过的素材可以标为现用；品牌母版、README 图片和候选均按各自身份记录。交互评审从方案总览打开，按项目直接展示本次要看的稿件，点某张才进入详情。详情标明当前阶段、稿件身份和用户能做的决定。用 `reviewProgress.decision` 指定本轮建议，轮廓阶段可用 `shapeOptions` 补充其余草稿。核对决策是否能保存、复制和撤回。评审页保存在交付目录。公开成果展示只收实际采用的定稿。
+
+可给每个项目填 `reviewProgress`，用 `brand` 或 `app` 的阶段，按需选择要做的环节。页面只显示实际记录，不根据候选图片推断完成或批准。Python 3.9+ 标准库即可生成单文件页面。原有文档式 HTML 仍可生成，省略 `--layout studio` 即可。生成器做结构检查，像素和实际宿主需单独检查；选择交互评审时，打开实际生成页并核对项目切换、深浅底、尺寸与下载，再从浏览器保存截图。
 
 用户可在 [MUSE AV Logo 工作台](https://museav.top/logo-workstation)、本地工作台或离线页评审。[工作台指南](references/workbench.md)包含单个与批量任务的操作。使用托管工作台时，在 `start`、`jobs`、`resume`、`submit`、`note` 命令中加 `--hosted`。CLI 从 `MUSEAV_LOGO_AGENT_TOKEN` 读取 MUSE AV 账号的 Agent token，所需权限为 `logo:design`。接手任务先用 `resume` 读取需求、确认记录、当前环节及版本，再用 `submit` 提交候选。评审者在浏览器确认形态、配色、质感、风格。CLI 进度和网页建议进入任务记录。现场验收选中反馈、四阶段确认、刷新恢复与实际入口，批量任务逐项目保留依据和决定。
+
+设计或修改评审页之前，先说明用户第一次打开要看到什么、什么时候才需要做决定。按[交互评审页设计](references/review-studio-design.md)用无历史记录的浏览器跑一遍。让每张方案的图形占总览主视觉，名称帮助识别。进详情再看阶段、对照和决定。设计流程、技术记录和下载可展开查看。查看其他阶段只切换资料，用户确认和新素材交付各自留据。
+
+交互页内的「品牌配置」只提供 Logo、主题色、风格三个入口。它使用清单里的素材试出组合效果，配置按项目保存在浏览器，可导出 JSON。标识确认及实际采用仍按原评审和产品验收步骤核实。
 
 ## 派生应用图标：对比度要按真实相邻面测
 
@@ -208,7 +231,7 @@ python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.
 
 主体比例、留白和最小尺寸按当前项目已授权规范验收；没有既有规范时说明本次选择的依据，不把某次设计的数值当成所有品牌的固定要求。
 
-交付给出 token 的 hex 与证据、理念、完整 SVG/路径、主题用法、独立 HTML/manifest、`screenshots/` 的真实来源、命令结果及未验收项。正式接入产品、提交、推送或发布按当前任务授权执行，区分本地完成、入口接入与远端发布。
+交付给出 token 的 hex 与证据、理念、完整 SVG/路径、主题用法、manifest、所选的评审页面、`screenshots/` 的真实来源、命令结果及未验收项。正式接入产品、提交、推送或发布按当前任务授权执行，区分本地完成、入口接入与远端发布。
 
 ## 上线验收与现役归档
 

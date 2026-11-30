@@ -43,12 +43,15 @@ class ReviewCliTests(unittest.TestCase):
             "asset": "mark.svg",
         }
 
-    def generate(self, output=None):
+    def generate(self, output=None, layout=None):
         self.manifest.write_text(json.dumps({"projects": [self.project]}), encoding="utf-8")
         # The working directory differs from both the skill and manifest directories.
+        args = [sys.executable, str(SCRIPT), "--manifest", str(self.manifest),
+                "--out", str(output or self.output)]
+        if layout:
+            args.extend(["--layout", layout])
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--manifest", str(self.manifest),
-             "--out", str(output or self.output)],
+            args,
             cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=20,
         )
 
@@ -57,6 +60,105 @@ class ReviewCliTests(unittest.TestCase):
         script = re.search(r"<script>(.*?)</script>", page, re.S).group(1)
         data = json.JSONDecoder().raw_decode(script.split("const DATA = ", 1)[1])[0]
         return page, script, data
+
+    def test_studio_is_optional_and_embeds_current_artwork(self):
+        self.project.update(oldAsset="mark.svg", oldAssetLabel="产品现用图标")
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page, script, data = self.bundle()
+        self.assertIn('id="project-tabs" role="tablist"', page)
+        self.assertIn('data-size="24"', page)
+        self.assertIn('href="#brand">品牌配置</a>', page)
+        self.assertIn('function mountBrandConfig', script)
+        record = data["projects"][0]
+        self.assertEqual(record["oldAssetLabel"], "产品现用图标")
+        self.assertEqual(record["assets"]["oldAsset"]["dataUri"], record["assets"]["asset"]["dataUri"])
+        digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        self.assertIn("sha256-" + digest, html.unescape(page))
+        self.assertNotIn('script src=', page)
+        result = self.generate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('id="project-tabs"', self.output.read_text())
+        self.assertNotIn('function mountBrandConfig', self.output.read_text())
+
+    def test_app_studio_allows_selected_stages_without_logo(self):
+        self.project.pop("asset")
+        self.project.pop("tokens")
+        self.project["reviewProgress"] = {
+            "workflow": "app",
+            "include": ["layout", "menu"],
+            "current": "menu",
+            "notes": {"layout": "布局已记录。"},
+            "evidence": {"menu": {"prototype": "http://127.0.0.1:4173/"}},
+        }
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        _, _, data = self.bundle()
+        record = data["projects"][0]
+        self.assertIsNone(record["assets"]["asset"])
+        self.assertEqual([stage["id"] for stage in record["reviewProgress"]["stages"]], ["layout", "menu"])
+        self.assertEqual(record["reviewProgress"]["stages"][1]["prototype"], "http://127.0.0.1:4173/")
+        result = self.generate()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.project["reviewProgress"]["current"] = "motion"
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 1, result.stderr)
+
+    def test_brand_audit_can_show_only_the_current_asset(self):
+        self.project.pop("asset")
+        self.project.pop("tokens")
+        self.project.update(oldAsset="mark.svg", oldAssetLabel="现在使用")
+        self.project["reviewProgress"] = {"current": "audit", "include": ["audit"]}
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        _, _, data = self.bundle()
+        record = data["projects"][0]
+        self.assertIsNone(record["assets"]["asset"])
+        self.assertEqual(record["assets"]["oldAsset"]["filename"], "mark.svg")
+        self.assertEqual(record["oldAssetLabel"], "现在使用")
+        self.assertEqual(record["reviewProgress"]["current"], "audit")
+
+    def test_brand_studio_accepts_texture_and_style_decisions(self):
+        stages = ["audit", "shape", "color", "texture", "style", "application", "release"]
+        for current in ("texture", "style"):
+            with self.subTest(current=current):
+                self.project["reviewProgress"] = {
+                    "current": current, "decision": "当前方案",
+                    "notes": {"texture": "评审光感。", "style": "在真实界面核对风格。"},
+                }
+                result = self.generate(layout="studio")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                _, _, data = self.bundle()
+                progress = data["projects"][0]["reviewProgress"]
+                self.assertEqual([stage["id"] for stage in progress["stages"]], stages)
+                self.assertEqual(progress["current"], current)
+                self.assertEqual(progress["decision"], "当前方案")
+
+    def test_studio_embeds_shape_options_separately_from_current_draft(self):
+        option_path = self.delivery / "alternate.svg"
+        option_path.write_text(svg('<rect x="64" y="64" width="128" height="128"/>'), encoding="utf-8")
+        self.project["reviewProgress"] = {
+            "current": "shape", "decision": "圆形",
+            "shapeOptions": [{"name": "方形", "asset": "alternate.svg", "note": "保留直角。"}],
+        }
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page, _, data = self.bundle()
+        self.assertIn('id="studio-overview"', page)
+        project = data["projects"][0]
+        progress = project["reviewProgress"]
+        self.assertEqual(progress["decision"], "圆形")
+        option, = progress["shapeOptions"]
+        self.assertEqual(option["name"], "方形")
+        self.assertEqual(option["note"], "保留直角。")
+        self.assertEqual(option["asset"]["sha256"], hashlib.sha256(option_path.read_bytes()).hexdigest())
+        self.assertNotEqual(project["assets"]["asset"]["sha256"], option["asset"]["sha256"])
+
+        progress = self.project["reviewProgress"]
+        progress["shapeOptions"][0]["name"] = progress["decision"]
+        result = self.generate(layout="studio")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("方案名重复", result.stderr)
 
     def test_first_design_without_old_or_dark_assets(self):
         self.project.update({

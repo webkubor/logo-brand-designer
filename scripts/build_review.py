@@ -9,6 +9,7 @@ import json
 import math
 import re
 import struct
+from string import Template
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -30,6 +31,12 @@ ATTRS = set("id role aria-label aria-labelledby aria-hidden viewBox width height
 IDENT = r"[A-Za-z_][A-Za-z0-9_.:-]*"
 LOCAL_URL = re.compile(r"url\(\s*(['\"]?)#(" + IDENT + r")\1\s*\)", re.I)
 COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\Z")
+WORKFLOWS = {
+    "brand": {"audit": "核对现用", "shape": "黑白轮廓", "color": "锁形配色",
+              "texture": "质感", "style": "整体风格", "application": "应用验证", "release": "定稿上线"},
+    "app": {"layout": "页面布局", "menu": "菜单导航", "interaction": "界面交互",
+            "motion": "动效", "icon": "标识与图标", "acceptance": "整体验收"},
+}
 LIMITATION = ("仅做结构检查；未解码/渲染像素，未验证透明度、留白、非空图、"
               "token 与实际颜色一致性或 32px 可辨性。需要另行真实渲染并目视验收。")
 
@@ -191,7 +198,7 @@ def raster_size(data, suffix, label):
     raise ReviewError(f"{label} 缺少 WebP 尺寸头")
 
 
-def load_asset(root, value, label):
+def load_asset(root, value, label, evidence=False):
     path = local_path(root, value, label)
     require(path.stat().st_size <= MAX_FILE, f"{label} 超过 8 MiB")
     data = path.read_bytes()
@@ -199,13 +206,16 @@ def load_asset(root, value, label):
     require(suffix in (".svg", ".png", ".webp"), f"{label} 仅支持 SVG/PNG/WebP")
     svg = None
     if suffix == ".svg":
+        require(not evidence, f"{label} 阶段截图仅支持 PNG/WebP")
         svg, checks = check_svg(data, label)
         mime = "image/svg+xml"
     else:
         width, height = raster_size(data, suffix, label)
-        require(width > 0 and width == height, f"{label} 位图必须为正方形")
+        require(width > 0 and height > 0, f"{label} 位图尺寸必须大于零")
+        require(evidence or width == height, f"{label} 位图必须为正方形")
         checks = {"format": suffix[1:].upper(), "width": width, "height": height,
-                  "checks": "文件头及正方尺寸通过；位图不适用 SVG title/aria 检查，不能替代最终 SVG"}
+                  "checks": "文件头和尺寸通过" if evidence else
+                  "文件头及正方尺寸通过；位图不适用 SVG title/aria 检查，不能替代最终 SVG"}
         mime = "image/" + suffix[1:]
     return {"path": value, "filename": path.name, "mime": mime, "svg": svg,
             "dataUri": f"data:{mime};base64," + base64.b64encode(data).decode("ascii"),
@@ -236,7 +246,64 @@ def load_sources(project, root):
     return result
 
 
-def load_manifest(path):
+def load_review_progress(project, label, root):
+    progress = project.get("reviewProgress")
+    if progress is None:
+        return None
+    require(isinstance(progress, dict), f"{label}.reviewProgress 必须是对象")
+    workflow = text(progress.get("workflow", "brand"), f"{label}.reviewProgress.workflow")
+    require(workflow in WORKFLOWS, f"{label}.reviewProgress.workflow 只支持 brand 或 app")
+    stages = WORKFLOWS[workflow]
+    included = progress.get("include", list(stages))
+    require(isinstance(included, list) and included and all(isinstance(key, str) for key in included)
+            and len(included) == len(set(included)) and set(included).issubset(stages),
+            f"{label}.reviewProgress.include 必须是该流程的非重复阶段数组")
+    current = text(progress.get("current"), f"{label}.reviewProgress.current")
+    require(current in included, f"{label}.reviewProgress.current 不属于所选阶段")
+    notes = progress.get("notes", {})
+    evidence = progress.get("evidence", {})
+    for field, values in (("notes", notes), ("evidence", evidence)):
+        require(isinstance(values, dict) and set(values).issubset(included),
+                f"{label}.reviewProgress.{field} 包含未选中的阶段")
+    records = []
+    for key, stage in stages.items():
+        if key not in included:
+            continue
+        item = evidence.get(key, {})
+        require(isinstance(item, dict), f"{label}.evidence.{key} 必须是对象")
+        image = load_asset(root, item["image"], f"{label}.evidence.{key}.image",
+                           evidence=True) if "image" in item else None
+        prototype = item.get("prototype")
+        if prototype is not None:
+            require(isinstance(prototype, str) and re.fullmatch(r"https?://[^\s]+", prototype, re.I),
+                    f"{label}.evidence.{key}.prototype 需要 HTTP(S) 链接")
+        records.append({
+            "id": key, "label": stage, "note": text(notes[key], f"{label}.notes.{key}") if key in notes else "",
+            "image": image, "prototype": prototype,
+        })
+    decision = progress.get("decision")
+    if decision is not None:
+        require(workflow == "brand" and current in {"shape", "color", "texture", "style"},
+                f"{label}.reviewProgress.decision 仅用于轮廓、配色、质感或整体风格评审")
+        decision = text(decision, f"{label}.reviewProgress.decision")
+    shapes = progress.get("shapeOptions", [])
+    require(isinstance(shapes, list), f"{label}.reviewProgress.shapeOptions 必须是数组")
+    require(not shapes or (workflow == "brand" and current == "shape" and decision),
+            f"{label}.reviewProgress.shapeOptions 需要当前轮廓评审及本轮建议")
+    options, names = [], {decision}
+    for index, item in enumerate(shapes):
+        field = f"{label}.reviewProgress.shapeOptions[{index}]"
+        require(isinstance(item, dict), f"{field} 必须是对象")
+        name = text(item.get("name"), f"{field}.name")
+        require(name not in names, f"{field}.name 方案名重复：{name}")
+        names.add(name)
+        options.append({"name": name, "note": text(item.get("note"), f"{field}.note"),
+                        "asset": load_asset(root, item.get("asset"), f"{field}.asset")})
+    return {"workflow": workflow, "current": current, "stages": records, "decision": decision,
+            "shapeOptions": options}
+
+
+def load_manifest(path, allow_studio=False):
     require(path.stat().st_size <= MAX_FILE, "manifest 超过 8 MiB")
     manifest = json.loads(path.read_text(encoding="utf-8-sig"))
     require(isinstance(manifest, dict), "manifest 必须是 JSON 对象")
@@ -249,9 +316,13 @@ def load_manifest(path):
         ident = text(project.get("id") or name, "project.id/name")
         require(ident not in seen, f"project id 重复：{ident}")
         seen.add(ident)
-        tokens = project.get("tokens")
+        progress = load_review_progress(project, ident, root)
+        preview_only = (allow_studio and progress and
+                        (progress["workflow"] == "app" or progress["current"] == "audit") and
+                        project.get("asset") is None)
+        tokens = project.get("tokens", {} if preview_only else None)
         require(isinstance(tokens, dict), f"{ident}.tokens 必须是对象")
-        require(all(key in tokens for key in TOKEN_NAMES), f"{ident}.tokens 缺少必填 token")
+        require(preview_only or all(key in tokens for key in TOKEN_NAMES), f"{ident}.tokens 缺少必填 token")
         for key, value in tokens.items():
             require(isinstance(value, str) and (COLOR.fullmatch(value)
                     or (key == "background" and value == "transparent")),
@@ -260,11 +331,18 @@ def load_manifest(path):
         require(isinstance(token_sources, dict), f"{ident}.tokenSources 必须是对象")
         for key, value in token_sources.items():
             text(value, f"tokenSources.{key}")
-        assets = {"asset": load_asset(root, project.get("asset"), ident + ".asset")}
+        assets = {"asset": None if preview_only else load_asset(root, project.get("asset"), ident + ".asset")}
         for key in ("darkAsset", "oldAsset", "iconAsset", "iconDarkAsset"):
             assets[key] = load_asset(root, project[key], ident + "." + key) if project.get(key) is not None else None
+        require(not assets["darkAsset"] or assets["asset"], f"{ident}.darkAsset 需要 asset")
         require(not assets["iconDarkAsset"] or assets["iconAsset"], f"{ident}.iconDarkAsset 需要 iconAsset")
+        old_label = project.get("oldAssetLabel")
+        if old_label is not None:
+            old_label = text(old_label, f"{ident}.oldAssetLabel")
+            require(assets["oldAsset"], f"{ident}.oldAssetLabel 需要 oldAsset")
         records.append({"id": ident, "name": name, "tokens": tokens,
+                        "oldAssetLabel": old_label,
+                        "reviewProgress": progress,
                         "tokenSources": {key: token_sources.get(key, "未标注来源，未核验") for key in tokens},
                         "rationale": lines(project.get("rationale"), "rationale"),
                         "userDecisions": lines(project.get("userDecisions"), "userDecisions"),
@@ -303,7 +381,16 @@ const DATA = __PAYLOAD__;
 const root = document.getElementById('projects');
 const bgButtons = [...document.querySelectorAll('[data-background]')];
 const sizeButtons = [...document.querySelectorAll('[data-size]')];
-let background = 'light', size = 32;
+const projectTabs = document.getElementById('project-tabs');
+const selection = document.getElementById('project-selection');
+const studioToolbar = document.querySelector('.studio-toolbar');
+const studioOverview = document.getElementById('studio-overview');
+const studioGallery = document.getElementById('studio-gallery');
+const studioDesk = document.querySelector('.studio-desk');
+const studioPath = document.querySelector('.studio-path');
+const shapeDetail = document.getElementById('studio-shape-detail');
+let slide;
+let background = 'light', size = projectTabs ? 128 : 32;
 function el(tag, value, className) {
   const node = document.createElement(tag);
   if (value !== undefined) node.textContent = value;
@@ -313,13 +400,17 @@ function el(tag, value, className) {
 function button(label, action) {
   const b = el('button', label); b.type = 'button'; b.addEventListener('click', action); return b;
 }
-function download(label, filename, content, type) {
-  const a = el('a', label, 'download'); a.download = filename;
-  a.href = 'data:' + type + ';base64,' + btoa(Array.from(new TextEncoder().encode(content), b => String.fromCharCode(b)).join(''));
-  return a;
-}
 function jsonDownload(label, filename, data) {
-  return download(label, filename, JSON.stringify(data, null, 2), 'application/json');
+  return button(label, () => {
+    const content = typeof data === 'function' ? data() : data;
+    const file = new Blob([JSON.stringify(content, null, 2)], {type: 'application/json'});
+    const link = el('a');
+    const url = URL.createObjectURL(file);
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 function list(parent, title, values, empty) {
   parent.append(el('h3', title));
@@ -332,9 +423,22 @@ function assetTask(label, asset) {
     (asset.svg !== null ? '完整 SVG：\n' + asset.svg : '完整位图 data URI（不能替代最终 SVG）：\n' + asset.dataUri);
 }
 function fullTask(p, note) {
+  const progress = p.reviewProgress;
+  const stages = progress?.stages || [];
+  const brandArtwork = Boolean(p.assets.asset);
+  const app = progress?.workflow === 'app';
+  const stageDetails = stages.map(stage => [
+    stage.label + '：' + (stage.note || '未记录'),
+    stage.prototype ? '原型：' + stage.prototype : '',
+    stage.image ? '阶段截图：' + stage.image.path + '\nSHA-256: ' +
+      stage.image.sha256 + '\n图片 data URI：\n' + stage.image.dataUri : ''
+  ].filter(Boolean).join('\n'));
   return [
-    '请依据以下完整资料继续处理品牌标识，并保留离线评审页和真实截图。',
+    p.reviewProgress?.workflow === 'app' ? '请依据以下资料继续应用设计，保留真实截图和验证记录。' :
+      '请依据以下完整资料继续处理品牌标识，并保留离线评审页和真实截图。',
     '项目：' + p.name + ' (' + p.id + ')',
+    ...(progress ? ['当前阶段：' + stages.find(stage => stage.id === progress.current).label] : []),
+    ...stageDetails,
     '先调用当次环境能力发现/工具帮助，再按授权选择工具及模型；不得把复制任务当成已调用。',
     '用户已给定/确认（仅来自 manifest.userDecisions；空白不代表批准）：\n' + (p.userDecisions.join('\n') || '未记录'),
     '建议（未获用户确认）：\n' + (p.recommendations.join('\n') || '未记录'),
@@ -346,44 +450,177 @@ function fullTask(p, note) {
     ...Object.entries(p.assets).map(([key, value]) => assetTask(key, value)),
     '结构检查：\n' + JSON.stringify(Object.fromEntries(Object.entries(p.assets).filter(([,a]) => a).map(([k,a]) => [k,a.validation])), null, 2),
     '验证边界：' + DATA.limitation,
-    '交付：token + 来源、理念、完整 SVG、review.html、manifest JSON；截图保存到交付目录 screenshots/。',
-    '真实渲染浅底 #FFFFFF / 深底 #0D1117 / 棋盘的 32px，查看 64/128px；若提供 iconAsset，另在宿主实际底色上核对 16/24px；说明实际测试范围、截图来源及未做项。',
+    app ? '交付：按已选应用阶段提供原型、截图或动效及验证记录。' :
+      '交付：记录本阶段素材、来源和实际验证。',
+    ...(brandArtwork ? [
+      '标识交付包括色值、理念、SVG 和 manifest。选择交互服务时附评审页。',
+      '真实渲染浅底 #FFFFFF / 深底 #0D1117 / 棋盘的 32px，查看 64/128px。有派生图标时，在宿主实际底色核对 16/24px。'
+    ] : []),
     '原始 manifest（相对路径以原 manifest 目录为根；上文已附实际素材）：\n' + JSON.stringify(DATA.manifest, null, 2)
   ].join('\n\n');
 }
-async function copyTask(content, status, fallback) {
+async function copyTask(content, status, fallback, subject = '完整任务') {
   status.textContent = '正在复制…'; fallback.hidden = true;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(content); status.textContent = '完整任务已复制。'; return; }
+      try { await navigator.clipboard.writeText(content); status.textContent = subject + '已复制。'; return; }
       catch (_) { /* file:// or permissions may require the explicit fallback below. */ }
     }
     fallback.value = content; fallback.hidden = false; fallback.focus(); fallback.select();
     if (!document.execCommand('copy')) throw new Error('copy returned false');
-    fallback.hidden = true; status.textContent = '完整任务已复制。';
+    fallback.hidden = true; status.textContent = subject + '已复制。';
   } catch (_) {
     fallback.value = content; fallback.hidden = false; fallback.focus(); fallback.select();
-    status.textContent = '自动复制失败。请在下方选中完整任务并手动复制；尚未复制成功。';
+    status.textContent = '自动复制失败。请在下方选中' + subject + '并手动复制；尚未复制成功。';
   }
 }
 const downloadBar = document.getElementById('downloads');
 downloadBar.append(jsonDownload('下载完整 JSON（含内嵌素材）', 'brand-review-bundle.json', DATA),
   jsonDownload('下载原 manifest', 'manifest.json', DATA.manifest));
+function progressView(progress, onSelect) {
+  const block = el('details', undefined, 'studio-progress');
+  block.setAttribute('aria-label', '设计流程');
+  const current = progress.stages.find(stage => stage.id === progress.current);
+  const summary = el('summary');
+  summary.append(el('span', '实际进度：' + current.label, 'studio-progress-title'),
+    el('span', '查看设计流程', 'studio-progress-link'));
+  const nav = el('div', undefined, 'studio-steps');
+  nav.setAttribute('role', 'group');
+  nav.setAttribute('aria-label', '查看阶段');
+  const note = el('p', undefined, 'studio-step-note');
+  note.setAttribute('aria-live', 'polite');
+  const evidence = el('div', undefined, 'studio-evidence');
+  const allButtons = progress.stages.map(stage => {
+    const item = button(stage.label, () => select(stage));
+    if (stage.id === progress.current) item.setAttribute('aria-current', 'step');
+    return item;
+  });
+  function select(stage) {
+    allButtons.forEach((item, index) => item.setAttribute('aria-pressed',
+      String(progress.stages[index].id === stage.id)));
+    note.textContent = stage.note || '这个阶段还没有记录。';
+    evidence.replaceChildren();
+    if (stage.image) {
+      const preview = el('img');
+      preview.alt = stage.label + '预览';
+      preview.src = stage.image.dataUri;
+      evidence.append(preview);
+    }
+    if (stage.prototype) {
+      const prototype = el('a', '打开原型', 'download');
+      prototype.href = stage.prototype;
+      prototype.target = '_blank';
+      prototype.rel = 'noopener noreferrer';
+      evidence.append(prototype);
+    }
+    evidence.hidden = !stage.image && !stage.prototype;
+    onSelect(stage.id);
+  }
+  nav.append(...allButtons);
+  select(current);
+  block.addEventListener('toggle', () => {
+    if (!block.open) select(current);
+  });
+  block.append(summary, nav, note, evidence);
+  return block;
+}
+function decisionView(p, onChange) {
+  const {current, decision: direction, stages} = p.reviewProgress;
+  const stageIndex = stages.findIndex(stage => stage.id === current);
+  const nextStage = stages[stageIndex + 1];
+  const {phase, briefText, approveText, reviseText, question, followUp} = {
+    shape: {phase: '黑白轮廓', briefText: '这一轮只选形状。', approveText: '确认这个轮廓',
+      reviseText: '继续重画轮廓', question: '这个形状留不留？', followUp: '补新的轮廓方向。'},
+    color: {phase: '配色', briefText: '在已确认的轮廓上选颜色。', approveText: '确认这套颜色',
+      reviseText: '继续调整颜色', question: '这套颜色用不用？', followUp: '继续调整配色。'},
+    texture: {phase: '质感', briefText: '在已确认的形态和配色上比较材质与光感。', approveText: '确认这个质感',
+      reviseText: '继续调整质感', question: '采用这个质感吗？', followUp: '继续比较质感。'},
+    style: {phase: '整体风格', briefText: '看形态、配色和质感放回产品后是否协调。', approveText: '确认整体风格',
+      reviseText: '继续调整风格', question: '采用这套整体风格吗？', followUp: '继续调整整体风格。'},
+  }[current];
+  const key = 'logo-review:decision:' + JSON.stringify([p.id, current, p.assets.asset.sha256]);
+  let record = null;
+  let localSaved = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && ['approve','revise'].includes(saved.choice) && typeof saved.at === 'string') {
+      record = saved;
+      localSaved = true;
+    }
+  } catch (_) { /* Editing and exporting still work without browser storage. */ }
+  const box = el('section', undefined, 'studio-decision');
+  box.setAttribute('aria-label', '本轮选择与决策');
+  const status = el('p', '', 'studio-decision-status');
+  const brief = el('p', briefText, 'studio-decision-brief');
+  const rationale = el('p', p.rationale[0] || '', 'studio-decision-rationale');
+  rationale.hidden = !p.rationale.length;
+  status.setAttribute('aria-live', 'polite');
+  const outcome = el('p', '', 'studio-decision-outcome');
+  const note = el('p', '', 'studio-decision-note');
+  const choiceGroup = el('div', undefined, 'studio-choice-actions');
+  const approve = button(approveText, () => save('approve'));
+  approve.className = 'studio-primary';
+  const revise = button(reviseText, () => save('revise'));
+  const undo = button('撤回选择', () => save(null));
+  const copyStatus = el('p', '', 'studio-copy-status');
+  copyStatus.setAttribute('role', 'status');
+  const fallback = el('textarea', undefined, 'manual');
+  fallback.hidden = true; fallback.readOnly = true;
+  fallback.setAttribute('aria-label', '复制失败时的决策内容');
+  const copy = button('复制决策', () => {
+    if (!record) return;
+    const action = record.choice === 'approve' ? '确认' : '继续调整';
+    copyTask(p.name + '｜' + phase + '｜' + action + '｜' + direction +
+      '｜素材 SHA-256 ' + p.assets.asset.sha256, copyStatus, fallback, '决策');
+  });
+  choiceGroup.append(approve, revise, copy, undo);
+  function save(choice) {
+    record = choice ? {choice, at: new Date().toISOString()} : null;
+    localSaved = false;
+    try {
+      if (record) localStorage.setItem(key, JSON.stringify(record));
+      else localStorage.removeItem(key);
+      localSaved = true;
+    } catch (_) { /* Show the exact persistence status below. */ }
+    fallback.hidden = true;
+    copyStatus.textContent = '';
+    render();
+  }
+  function render() {
+    const approved = record?.choice === 'approve';
+    status.textContent = !record ? '待你选择' : approved ? '已选定' : '已选择重做';
+    status.dataset.state = record?.choice || 'pending';
+    outcome.textContent = !record ? question : approved ? '已确认：' + direction : '继续调整：' + direction;
+    note.hidden = !record;
+    const next = approved ? (nextStage ? '下一步是' + nextStage.label + '。' : '本轮选择完成。') : followUp;
+    note.textContent = !record ? '' : next +
+      (localSaved ? ' 选择已记在此浏览器，复制给我后我才能继续。' : ' 复制给我，避免关闭页面后丢失。');
+    approve.hidden = revise.hidden = Boolean(record);
+    copy.hidden = undo.hidden = !record;
+    onChange(status.textContent);
+  }
+  box.append(status, outcome, brief, rationale, note, choiceGroup, copyStatus, fallback);
+  render();
+  return box;
+}
 const views = [];
 DATA.projects.forEach((p, index) => {
   const section = el('article', undefined, 'project'); section.append(el('h2', p.name));
-  section.append(el('p', 'ID: ' + p.id, 'muted'));
+  const projectId = el('p', 'ID: ' + p.id, 'muted');
+  section.append(projectId);
   const grid = el('div', undefined, 'preview-grid');
   const next = el('figure'), nextCanvas = el('div', undefined, 'canvas'); nextCanvas.dataset.bg = background;
   const nextImg = el('img'); nextImg.alt = p.name + ' 新标识'; nextCanvas.append(nextImg);
-  const caption = el('figcaption'); next.append(nextCanvas, caption); grid.append(next);
-  let oldImg = null, oldCanvas = null;
+  const caption = el('figcaption'); next.append(nextCanvas, caption);
+  if (!projectTabs) grid.append(next);
+  let old = null, oldImg = null, oldCanvas = null;
   if (p.assets.oldAsset) {
-    const old = el('figure'); oldCanvas = el('div', undefined, 'canvas'); oldCanvas.dataset.bg = background;
+    old = el('figure'); oldCanvas = el('div', undefined, 'canvas'); oldCanvas.dataset.bg = background;
     oldImg = el('img'); oldImg.alt = p.name + ' 旧标识'; oldImg.src = p.assets.oldAsset.dataUri;
-    oldCanvas.append(oldImg); old.append(oldCanvas, el('figcaption', '旧图（对照，不推定为已批准规范）')); grid.append(old);
-  } else grid.append(el('p', '首次设计 / 未提供旧图', 'muted'));
-  section.append(grid);
+    oldCanvas.append(oldImg); old.append(oldCanvas, el('figcaption', p.oldAssetLabel || '旧图参考')); grid.append(old);
+  } else if (p.assets.asset) grid.append(el('p', '首次设计 / 未提供旧图', 'muted'));
+  if (projectTabs && p.assets.asset) grid.append(next);
+  if (p.assets.asset || p.assets.oldAsset) section.append(grid);
   // the derived app icon: the slot a host renders at 16-24px, where a mark
   // that only works large has to be simplified rather than detailed
   if (p.assets.iconAsset) {
@@ -400,7 +637,8 @@ DATA.projects.forEach((p, index) => {
   } else {
     views.push({p, nextImg, nextCanvas, caption, oldImg, oldCanvas});
   }
-  section.append(el('h3', 'Design tokens 与来源'));
+  const detailsStart = el('h3', 'Design tokens 与来源');
+  section.append(detailsStart);
   const tokens = el('div', undefined, 'tokens');
   Object.entries(p.tokens).forEach(([key, value]) => {
     const item = el('div', undefined, 'token');
@@ -439,15 +677,272 @@ DATA.projects.forEach((p, index) => {
   fallback.setAttribute('aria-label', '自动复制失败时的完整任务');
   const status = el('p', '', 'status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   section.append(label, note, button('复制完整任务（含实际素材）', () => copyTask(fullTask(p, note.value), status, fallback)), status, fallback);
+  if (projectTabs) {
+    section.classList.add('studio-project');
+    const decision = p.reviewProgress?.decision && p.assets.asset ?
+      decisionView(p, state => {
+        section.dataset.decisionState = state;
+        const stageBadge = document.querySelector('#project-tab-' + index + ' .studio-tab-stage');
+        if (stageBadge) stageBadge.dataset.state = state;
+      }) : null;
+    let referenceOpen = false;
+    const reference = decision && old ? button('对照现用图', () => {
+      referenceOpen = !referenceOpen;
+      reference.textContent = referenceOpen ? '收起现用图' : '对照现用图';
+      reference.setAttribute('aria-expanded', String(referenceOpen));
+      old.hidden = !referenceOpen;
+      grid.classList.toggle('with-reference', referenceOpen);
+    }) : null;
+    if (reference) {
+      reference.className = 'studio-reference';
+      reference.setAttribute('aria-expanded', 'false');
+      decision.querySelector('.studio-choice-actions').before(reference);
+    }
+    if (decision) grid.after(decision);
+    if (p.reviewProgress) {
+      const {workflow, current} = p.reviewProgress;
+      projectId.after(progressView(p.reviewProgress, stage => {
+        const audit = workflow === 'brand' && stage === 'audit';
+        const review = workflow === 'brand' ? stage === current : stage === 'icon';
+        const showMarks = Boolean((audit && old) || (review && (p.assets.asset || old)));
+        grid.hidden = !showMarks;
+        next.hidden = audit;
+        if (decision) {
+          decision.hidden = stage !== current;
+          if (old) old.hidden = !(audit || (stage === current && referenceOpen));
+          grid.classList.toggle('with-reference', stage === current && referenceOpen);
+        }
+        section.classList.toggle('studio-show-controls', showMarks);
+        const iconRow = section.querySelector('.icon-row');
+        if (iconRow) iconRow.hidden = !review;
+        if (!section.hidden && section.isConnected) {
+          studioToolbar.hidden = !showMarks && !(review && p.assets.iconAsset);
+        }
+      }));
+    } else if (p.assets.asset || p.assets.oldAsset || p.assets.iconAsset) {
+      section.classList.add('studio-show-controls');
+    }
+    const panelId = 'project-panel-' + index;
+    section.id = panelId;
+    section.setAttribute('role', 'tabpanel');
+    section.setAttribute('aria-labelledby', 'project-tab-' + index);
+    const info = el('details', undefined, 'studio-details');
+    info.append(el('summary', '设计记录、素材与反馈'));
+    const details = [...section.children].slice([...section.children].indexOf(detailsStart));
+    info.append(...details);
+    section.append(info);
+    const summary = p.rationale[0];
+    if (summary && !decision) section.insertBefore(el('p', summary, 'studio-rationale'), info);
+    projectId.hidden = true;
+    const tab = button(undefined, () => openProject(index));
+    tab.append(el('span', p.name, 'studio-tab-name'));
+    if (p.reviewProgress) {
+      const stage = p.reviewProgress.stages.find(stage => stage.id === p.reviewProgress.current);
+      const stageBadge = el('span', stage.label, 'studio-tab-stage');
+      if (section.dataset.decisionState) stageBadge.dataset.state = section.dataset.decisionState;
+      tab.append(stageBadge);
+      tab.setAttribute('aria-label', p.name);
+    }
+    tab.id = 'project-tab-' + index;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panelId);
+    const tabAsset = p.assets.asset || p.assets.oldAsset;
+    if (tabAsset && !decision) {
+      const thumb = el('img'); thumb.alt = ''; thumb.src = tabAsset.dataUri;
+      tab.prepend(thumb);
+    }
+    projectTabs.append(tab);
+  }
   root.append(section);
 });
+function moveSelection(tab, animate) {
+  const before = selection.getBoundingClientRect();
+  const from = selection.classList.contains('ready');
+  slide?.cancel();
+  const frame = selection.parentElement.getBoundingClientRect();
+  const target = tab.getBoundingClientRect();
+  selection.style.width = target.width + 'px';
+  selection.style.height = target.height + 'px';
+  selection.style.transform = `translate(${target.left - frame.left}px, ${target.top - frame.top}px)`;
+  selection.classList.add('ready');
+  if (!from || !animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const base = selection.style.transform;
+  const dx = before.left - target.left;
+  const dy = before.top - target.top;
+  const stretch = Math.abs(dx) > Math.abs(dy) ? 'scaleX(1.09)' : 'scaleY(1.09)';
+  slide = selection.animate([
+    {transform: `${base} translate(${dx}px,${dy}px) scale(${before.width / target.width}, ${before.height / target.height})`},
+    {transform: `${base} translate(${dx * .35}px,${dy * .35}px) ${stretch}`, offset:.55},
+    {transform: base}
+  ], {duration:320, easing:'cubic-bezier(.22,.75,.28,1)'});
+}
+function selectProject(index, focus = false) {
+  [...projectTabs.children].forEach((tab, n) => {
+    tab.setAttribute('aria-selected', String(n === index));
+    tab.tabIndex = n === index ? 0 : -1;
+    root.children[n].hidden = n !== index;
+  });
+  const panel = root.children[index];
+  studioToolbar.hidden = !panel.classList.contains('studio-show-controls') &&
+    !panel.querySelector('.icon-row:not([hidden])');
+  moveSelection(projectTabs.children[index], true);
+  if (focus) projectTabs.children[index].focus();
+}
+function projectRoute(index) { return '#project-' + (index + 1); }
+function openProject(index, fromKeyboard = false) {
+  if (fromKeyboard) {
+    history.replaceState(null, '', projectRoute(index));
+    selectProject(index, true);
+  } else {
+    location.hash = projectRoute(index);
+  }
+}
+function galleryCard(route, asset, title, badge) {
+  const card = el('a', undefined, 'studio-gallery-card');
+  card.href = route;
+  if (asset) {
+    const art = el('div', undefined, 'studio-gallery-art');
+    const preview = el('img');
+    preview.alt = '';
+    preview.src = asset.dataUri;
+    art.append(preview);
+    card.append(art);
+  }
+  const label = el('span', title, 'studio-gallery-label');
+  if (badge) label.append(el('span', badge, 'studio-gallery-badge'));
+  card.append(label);
+  return card;
+}
+function buildGallery() {
+  if (DATA.projects.every(p => p.reviewProgress?.current === 'shape')) {
+    studioOverview.querySelector('h2').textContent = '形态方案';
+  }
+  DATA.projects.forEach((p, index) => {
+    const group = el('section', undefined, 'studio-gallery-group');
+    const heading = el('h3', p.name);
+    const progress = p.reviewProgress;
+    const stage = progress?.stages.find(item => item.id === progress.current);
+    const options = progress?.shapeOptions || [];
+    const {asset, oldAsset, iconAsset} = p.assets;
+    const preview = progress?.workflow === 'app' ? stage?.image || (stage?.id === 'icon' ? iconAsset || asset : null) :
+      stage?.id === 'audit' ? oldAsset : asset || oldAsset;
+    const primary = galleryCard(projectRoute(index), preview, progress?.decision || '查看详情',
+      options.length ? '本轮建议' : stage?.label);
+    primary.classList.add('studio-gallery-featured');
+    group.append(heading, primary);
+    if (options.length) {
+      const grid = el('div', undefined, 'studio-gallery-options');
+      options.forEach((option, optionIndex) => {
+        const route = '#shape-' + (index + 1) + '-' + (optionIndex + 1);
+        grid.append(galleryCard(route, option.asset, option.name));
+      });
+      group.append(grid);
+    }
+    studioGallery.append(group);
+  });
+}
+function showShape(project, option) {
+  const heading = el('h2', option.name);
+  heading.tabIndex = -1;
+  const preview = el('figure', undefined, 'studio-shape-preview');
+  [128, 24].forEach(size => {
+    const image = el('img');
+    image.alt = option.name + ' ' + size + 'px';
+    image.src = option.asset.dataUri;
+    image.width = image.height = size;
+    preview.append(image);
+  });
+  preview.append(el('figcaption', '轮廓预览 · 128px / 24px'));
+  shapeDetail.replaceChildren(el('p', project.name + ' · 探索稿', 'studio-shape-status'),
+    heading, preview, el('p', option.note, 'studio-shape-note'));
+}
+function renderStudioRoute(previousHash) {
+  const hash = location.hash;
+  const brandOpen = hash === '#brand';
+  document.title = brandOpen ? 'Logo 评审 · 品牌配置' : 'Logo 评审 · 方案评审';
+  const projectRouteMatch = /^#project-(\d+)$/.exec(hash);
+  const shapeRouteMatch = /^#shape-(\d+)-(\d+)$/.exec(hash);
+  const match = projectRouteMatch || shapeRouteMatch;
+  const index = match ? Number(match[1]) - 1 : -1;
+  const project = DATA.projects[index];
+  const option = shapeRouteMatch && project?.reviewProgress?.shapeOptions[Number(shapeRouteMatch[2]) - 1];
+  const projectOpen = Boolean(projectRouteMatch && project);
+  const detailOpen = projectOpen || Boolean(option);
+  studioOverview.hidden = detailOpen || brandOpen;
+  studioBrand.hidden = !brandOpen;
+  document.querySelectorAll('.studio-nav a').forEach(link => {
+    if (link.hash === (brandOpen ? '#brand' : '#overview')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  studioPath.hidden = !detailOpen;
+  studioDesk.hidden = !projectOpen;
+  shapeDetail.hidden = !option;
+  if (projectOpen) selectProject(index);
+  if (option) showShape(project, option);
+  if (previousHash === undefined) return;
+  if (brandOpen) {
+    studioBrand.querySelector('#brand-title').focus();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!detailOpen) {
+    const card = [...studioGallery.querySelectorAll('a')].find(link => link.hash === previousHash);
+    (card || studioOverview.querySelector('h2')).focus();
+    return;
+  }
+  const heading = (projectOpen ? root.children[index] : shapeDetail).querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+const studioBrand = document.getElementById('studio-brand');
+if (projectTabs) {
+  projectTabs.addEventListener('keydown', event => {
+    const tabs = [...projectTabs.children];
+    const current = tabs.indexOf(event.target);
+    if (current < 0) return;
+    const destinations = {
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowDown: (current + 1) % tabs.length,
+      ArrowLeft: (current + tabs.length - 1) % tabs.length,
+      ArrowUp: (current + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    };
+    if (!(event.key in destinations)) return;
+    event.preventDefault();
+    openProject(destinations[event.key], true);
+  });
+  buildGallery();
+  mountBrandConfig(studioBrand, DATA.projects);
+  renderStudioRoute();
+  window.addEventListener('hashchange', event => renderStudioRoute(new URL(event.oldURL).hash));
+  window.addEventListener('resize', () => {
+    if (studioDesk.hidden) return;
+    const selected = projectTabs.querySelector('[aria-selected="true"]');
+    if (selected) moveSelection(selected, false);
+  });
+}
 function refresh() {
   views.forEach(v => {
     const dark = background === 'dark' && v.p.assets.darkAsset;
     const asset = dark || v.p.assets.asset;
-    v.nextImg.src = asset.dataUri; v.nextImg.width = v.nextImg.height = size;
-    v.nextImg.style.width = v.nextImg.style.height = size + 'px'; v.nextCanvas.dataset.bg = background;
-    v.caption.textContent = '新图 · ' + (dark ? '独立深底版' : '主版本') + ' · ' + size + 'px';
+    if (asset) {
+      v.nextImg.src = asset.dataUri;
+      v.nextImg.width = v.nextImg.height = size;
+      v.nextImg.style.width = v.nextImg.style.height = size + 'px';
+      v.nextCanvas.dataset.bg = background;
+      const draftName = v.p.reviewProgress?.decision;
+      if (projectTabs && draftName) {
+        const {current, stages} = v.p.reviewProgress;
+        const labels = {shape: '黑白轮廓', color: '配色'};
+        const phase = labels[current] || stages.find(stage => stage.id === current).label;
+        v.caption.textContent = phase + '草案 · ' + draftName;
+      } else {
+        const label = projectTabs ? '新方案' : '新图 · ' + (dark ? '独立深底版' : '主版本');
+        v.caption.textContent = label + ' · ' + size + 'px';
+      }
+    }
     if (v.oldImg) {v.oldImg.style.width = v.oldImg.style.height = size + 'px'; v.oldCanvas.dataset.bg = background;}
     if (v.iconImg) {
       const icon = background === 'dark' && v.p.assets.iconDarkAsset || v.p.assets.iconAsset;
@@ -466,14 +961,20 @@ refresh();
 """
 
 
-def build_html(data):
+def build_html(data, layout="document"):
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     script = JAVASCRIPT.replace("__PAYLOAD__", payload)
+    if layout == "studio":
+        script += "\n" + Path(__file__).with_name("brand_config.js").read_text(encoding="utf-8")
     digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
     csp = ("default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
            f"script-src 'sha256-{digest}'; connect-src 'none'; font-src 'none'; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
+    if layout == "studio":
+        template = Path(__file__).with_name("review_studio.html").read_text(encoding="utf-8")
+        return Template(template).substitute(csp=html.escape(csp, quote=True), style=STYLE,
+                                             limitation=html.escape(LIMITATION), script=script)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{html.escape(csp, quote=True)}">
@@ -495,6 +996,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path, help="JSON; local paths are relative to its directory")
     parser.add_argument("--out", required=True, type=Path, help="standalone .html output (existing assets are never overwritten)")
+    parser.add_argument("--layout", choices=("document", "studio"), default="document",
+                        help="document (default) or the optional interactive studio")
     args = parser.parse_args(argv)
     temporary = None
     try:
@@ -503,13 +1006,16 @@ def main(argv=None):
         require(output.suffix.lower() == ".html", "--out 必须为 .html")
         require(not args.out.is_symlink(), "--out 不允许符号链接")
         require(output != manifest_path, "不能覆盖 manifest")
-        data = load_manifest(manifest_path)
+        data = load_manifest(manifest_path, allow_studio=args.layout == "studio")
         protected = {local_path(manifest_path.parent, asset["path"], "asset")
                      for project in data["projects"] for asset in project["assets"].values() if asset}
         protected.update(local_path(manifest_path.parent, source["value"], "source")
                          for project in data["projects"] for source in project["sources"] if source["url"] is None)
+        protected.update(local_path(manifest_path.parent, stage["image"]["path"], "stage evidence")
+                         for project in data["projects"] if project["reviewProgress"]
+                         for stage in project["reviewProgress"]["stages"] if stage["image"])
         require(output not in protected, "不能覆盖输入素材或来源文件")
-        result = build_html(data)
+        result = build_html(data, args.layout)
         output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent,
                                          prefix=".brand-review-", suffix=".tmp", delete=False) as handle:

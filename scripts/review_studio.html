@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="$csp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo 评审 · 方案评审</title>
+<style>
+$style
+:root {
+  --paper:#f6f6f2; --ink:#171716; --dim:#585953; --line:#dcdcd5;
+  --panel:#fdfdf9; --selection:#e9ebff; --accent:#2738c5; --dark:#17191d;
+  background:var(--paper);color:var(--ink);font:15px/1.52 system-ui,sans-serif;
+}
+main.studio {max-width:1220px;padding:34px 28px}
+.studio-head {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.studio-head h1 {font-size:16px;line-height:1.2;margin:0;font-weight:700}
+.studio-nav {display:flex;gap:4px;flex-wrap:wrap}
+.studio-nav a {color:var(--dim);text-decoration:none;font-size:13px;font-weight:650;border-radius:6px;padding:7px 10px}
+.studio-nav a:hover {color:var(--ink)}
+.studio-nav a[aria-current] {color:var(--accent);background:var(--selection)}
+.studio-details summary,.studio-footer summary {cursor:pointer}
+.studio-overview h2,.studio-shape-detail h2 {font-size:clamp(27px,3vw,36px);line-height:1.15;letter-spacing:-.04em;margin:0 0 24px}
+.studio-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.studio-gallery-group {min-width:0}
+.studio-gallery-group h3 {font-size:16px;margin:0 0 10px}
+.studio-gallery-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.studio-gallery-card {display:block;min-width:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;text-decoration:none;overflow:hidden}
+.studio-gallery-card:hover {border-color:var(--accent);color:var(--accent)}
+.studio-gallery-art {display:grid;place-items:center;min-height:88px;padding:8px}
+.studio-gallery-art img {width:72px;height:72px;object-fit:contain}
+.studio-gallery-featured .studio-gallery-art {min-height:116px}
+.studio-gallery-featured .studio-gallery-art img {width:100px;height:100px}
+.studio-gallery-label {display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:7px 10px;font-size:13px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+.studio-gallery-badge {color:var(--dim);font-size:11px;font-weight:500}
+.studio-path {margin:0 0 18px}
+.studio-path a {color:var(--accent);font-size:13px;text-underline-offset:3px}
+.studio-shape-detail {max-width:620px;margin:0 auto 24px}
+.studio-shape-status {font-size:13px;color:var(--dim);margin:0 0 5px}
+.studio-shape-preview {display:grid;grid-template-columns:128px 24px;gap:12px 32px;justify-content:center;align-items:center;padding:24px 16px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.studio-shape-preview img {object-fit:contain}
+.studio-shape-preview figcaption {grid-column:1/-1;text-align:center;color:var(--dim);font-size:12px}
+.studio-shape-note {margin:14px 0 0}
+.studio-desk {display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:35px}
+.project-menu {padding:4px 0}
+.studio-menu-label {color:var(--dim);font-size:12px;font-weight:600;margin:0 0 8px 9px}
+.project-menu-frame {position:relative;isolation:isolate}
+.project-tabs {position:relative;display:grid;gap:3px;z-index:1}
+.project-tabs button {
+  display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;
+  width:100%;min-height:58px;padding:8px 10px;text-align:left;
+  border:1px solid transparent;border-radius:8px;background:transparent;
+  color:var(--dim);font-weight:650;align-items:center;
+}
+.project-tabs button img {grid-row:span 2;width:32px;height:32px;object-fit:contain;background:transparent}
+.project-tabs button[aria-selected="true"] {color:var(--accent)}
+.project-tabs button:not(:has(img)) {grid-template-columns:minmax(0,1fr)}
+.project-tabs button:not(:has(img)) .studio-tab-stage {grid-column:1}
+.project-tabs button:hover {border-color:var(--line)}
+.project-selection {
+  position:absolute;top:0;left:0;transform-origin:top left;pointer-events:none;opacity:0;
+  border-radius:8px;background:var(--selection);
+}
+.project-selection.ready {opacity:1}
+.studio-tab-stage {display:block;font-size:11px;font-weight:500;grid-column:2}
+.studio-tab-stage[data-state="已选定"]::after {content:" · 已选定";color:#185b3a}
+.studio-tab-stage[data-state="已选择重做"]::after {content:" · 重做";color:#944516}
+.studio-workspace {display:flex;flex-direction:column;min-width:0}
+.studio-toolbar {order:2;display:flex;gap:9px 18px;justify-content:space-between;flex-wrap:wrap;padding:13px 0 0;border-top:1px solid var(--line)}
+.studio-control {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.studio-control span {color:var(--dim);font-size:12px;margin-right:6px}
+.studio-control button,.studio-steps button {border-radius:5px;border-color:transparent;background:transparent;min-height:32px;padding:4px 8px;font-size:12px;color:var(--dim)}
+.studio-control button[aria-pressed="true"],.studio-steps button[aria-pressed="true"] {background:var(--selection);border-color:transparent;color:var(--accent);font-weight:650}
+.studio-project {border:0;margin:0;background:transparent;padding:0 0 17px}
+.studio-project h2 {font-size:clamp(24px,3vw,33px);letter-spacing:-.04em;line-height:1.15;margin:0 0 8px}
+.studio-project .preview-grid {gap:12px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));align-self:stretch}
+.studio-project .preview-grid figure {display:flex;flex-direction:column-reverse;justify-content:start;gap:8px}
+.studio-project .preview-grid > figure:only-child,.studio-project .preview-grid > figure:has(+ figure[hidden]) {grid-column:1/-1}
+.studio-project .preview-grid figcaption {font-size:12px;font-weight:650;color:var(--dim);margin:0}
+.studio-project .canvas {min-height:164px;border-radius:8px;border-color:var(--line);background:var(--panel)}
+.studio-project .canvas[data-bg="dark"] {background:var(--dark);border-color:var(--dark)}
+.studio-project .canvas[data-bg="checker"] {background-color:var(--panel);background-image:conic-gradient(#e8e8e3 25%,transparent 0 50%,#e8e8e3 0 75%,transparent 0);background-size:20px 20px}
+.studio-project .icon-canvas {min-height:75px;gap:20px}
+.studio-progress {margin:0 0 20px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.studio-progress summary {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;list-style:none;cursor:pointer}
+.studio-progress summary::-webkit-details-marker {display:none}
+.studio-progress-title {font-size:13px;color:var(--dim);font-weight:600}
+.studio-progress-link {font-size:12px;color:var(--accent)}
+.studio-progress-link::after {content:"";display:inline-block;width:5px;height:5px;margin:0 3px 3px 7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.studio-progress[open] .studio-progress-link::after {transform:translateY(3px) rotate(225deg)}
+.studio-steps {display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.studio-steps button[aria-current="step"]::after {content:"";display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:var(--accent);vertical-align:2px}
+.studio-step-note {margin:7px 0 0;color:var(--dim);font-size:13px;max-width:65ch}
+.studio-evidence {display:grid;justify-items:start;gap:10px;margin-top:10px}
+.studio-evidence img {max-width:100%;max-height:58vh;border-radius:8px;border:1px solid var(--line);object-fit:contain}
+.studio-project:has(.studio-decision:not([hidden])) {display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);column-gap:22px;
+  grid-template-areas:"title title" "process process" "preview decision" "details details"}
+.studio-project:has(.studio-decision:not([hidden])) > h2 {grid-area:title}
+.studio-project:has(.studio-decision:not([hidden])) > .studio-progress {grid-area:process}
+.studio-project:has(.studio-decision:not([hidden])) > .studio-details {grid-area:details}
+.studio-decision {grid-area:decision;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 0 2px}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid {grid-area:preview;grid-template-columns:minmax(0,1fr)}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid .canvas {min-height:220px}
+.studio-decision p {margin:0}
+.studio-decision-status {background:var(--selection);color:var(--accent);font-weight:680;font-size:12px;border-radius:4px;padding:3px 7px}
+.studio-decision-status[data-state="approve"] {color:#185b3a;background:#e6f0e8}
+.studio-decision-status[data-state="revise"] {color:#944516;background:#f8ead9}
+.studio-decision-outcome {font-size:24px;font-weight:720;letter-spacing:-.04em}
+.studio-decision-brief {font-size:14px;font-weight:650}
+.studio-decision-rationale,.studio-decision-note {font-size:13px;color:var(--dim)}
+.studio-reference {font-size:12px;border:0;border-radius:6px;padding:4px 0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.studio-reference:hover {background:transparent;color:var(--ink)}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid.with-reference {grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-project:has(.studio-decision:not([hidden])) > .preview-grid.with-reference .canvas {min-height:162px}
+.studio-choice-actions {display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.studio-choice-actions button {font-size:13px;border-radius:6px;border-color:var(--line);background:transparent}
+.studio-choice-actions button.studio-primary {background:var(--accent);border-color:var(--accent);color:white}
+.studio-choice-actions button.studio-primary:hover {background:#182aa6}
+.studio-copy-status {font-size:12px;color:var(--dim)}
+.studio-copy-status:empty {display:none}
+.studio-rationale {color:var(--dim);margin:15px 0}
+.studio-details {border-top:1px solid var(--line);margin:15px 0 0;padding-top:12px}
+.studio-details > summary {color:var(--dim);font-size:13px}
+.studio-footer {border-top:1px solid var(--line);padding-top:12px;margin-top:20px;color:var(--dim);font-size:12px}
+.studio-footer .actions {margin:7px 0 0}
+.studio-footer .actions button {background:transparent;border-radius:6px;border-color:var(--line);font-size:12px}
+.studio:has(.brand-workspace:not([hidden]))>.studio-footer {display:none}
+.brand-workspace {--brand-gap:24px;--brand-radius:10px;--brand-danger:#a52d30;display:grid;grid-template-columns:158px minmax(0,1fr);gap:var(--brand-gap)}
+.brand-rail {min-width:0;border-right:1px solid var(--line);padding-right:14px}
+.brand-rail h2 {font-size:12px;margin:0 0 8px 9px;color:var(--dim)}
+.brand-projects {display:grid;gap:3px}
+.brand-projects button {text-align:left;background:transparent;border:0;border-radius:6px;min-height:40px;padding:5px 9px;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.brand-projects button:hover {color:var(--ink);background:var(--panel)}
+.brand-projects button[aria-pressed=true] {color:var(--accent);background:var(--selection);font-weight:700}
+.brand-content {display:grid;grid-template-columns:minmax(215px,.84fr) minmax(0,1.34fr);gap:18px var(--brand-gap);align-items:start;min-width:0}
+.brand-title {grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:12px}
+.brand-title h2 {margin:0;font-size:clamp(23px,3vw,33px);line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere}
+.brand-field {display:grid;gap:6px;min-width:0;margin:0 0 17px;padding:0;border:0}
+.brand-field label,.brand-field legend {font-size:13px;font-weight:700}
+.brand-field legend {padding:0;margin:0 0 7px}
+.brand-field select,.brand-hex,.brand-color-picker {font:inherit;font-size:14px;min-height:38px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;width:100%;min-width:0}
+.brand-field select:focus-visible,.brand-field input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.brand-input-row {display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px}
+.brand-color-picker {padding:4px;cursor:pointer}
+.brand-hex {font-family:ui-monospace,monospace;text-transform:uppercase}
+.brand-hex[aria-invalid=true] {border-color:var(--brand-danger)}
+.brand-error {margin:0;font-size:12px;color:var(--brand-danger)}
+.brand-style-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.brand-style-options label {display:flex;gap:4px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 3px;min-height:38px;cursor:pointer;white-space:nowrap;font-weight:600}
+.brand-style-options label:has(:checked) {border-color:var(--accent);background:var(--selection);color:var(--accent)}
+.brand-style-options input {accent-color:var(--accent);margin:0}
+.brand-actions {display:flex;gap:7px;flex-wrap:wrap;padding-top:3px}
+.brand-actions button {font-size:13px;min-height:38px}
+.brand-actions button:disabled {opacity:.48;cursor:default}
+.brand-actions .brand-save:not(:disabled) {background:var(--accent);color:white;border-color:var(--accent)}
+.brand-status {font-size:12px;color:var(--dim);margin:9px 0 0}
+.brand-preview h3 {font-size:13px;margin:0 0 7px}
+.brand-sample {--sample-bg:#fff;--sample-ink:#202126;--sample-line:#dfdfdf;--sample-radius:10px;--sample-gap:22px;--sample-weight:660;
+  display:grid;gap:var(--sample-gap);border:1px solid var(--sample-line);background:var(--sample-bg);color:var(--sample-ink);border-radius:var(--sample-radius);padding:var(--sample-gap);overflow-wrap:anywhere}
+.brand-sample[data-style=soft] {--sample-bg:#faf6f0;--sample-ink:#2c2626;--sample-line:#e6ddd2;--sample-radius:24px;--sample-gap:26px;--sample-weight:600}
+.brand-sample[data-style=sharp] {--sample-bg:#f3f5f6;--sample-ink:#121619;--sample-line:#cdd5d9;--sample-radius:2px;--sample-gap:18px;--sample-weight:800}
+.brand-sample-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--sample-line);padding-bottom:10px;font-size:12px}
+.brand-sample-identity {display:flex;align-items:center;gap:7px;min-width:0}
+.brand-sample-identity img {width:24px;height:24px;object-fit:contain}
+.brand-sample-tab {color:var(--brand-link);border-radius:var(--sample-radius);background:color-mix(in srgb,var(--brand-theme) 11%,var(--sample-bg));padding:4px 9px;font-weight:700}
+.brand-sample-name {font-size:clamp(21px,3vw,32px);font-weight:var(--sample-weight);line-height:1.18;letter-spacing:-.035em}
+.brand-example-actions {display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:13px;font-weight:700}
+.brand-example-action {color:var(--brand-on-theme);background:var(--brand-theme);padding:7px 12px;border-radius:var(--sample-radius)}
+.brand-example-link {color:var(--brand-link);text-decoration:underline;text-underline-offset:3px}
+.brand-marks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.brand-mark {display:grid;grid-template-rows:62px auto;gap:4px;margin:0;text-align:center}
+.brand-mark>div {display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--brand-radius)}
+.brand-mark-dark>div {background:var(--dark);border-color:var(--dark)}
+.brand-mark img {width:36px;height:36px;object-fit:contain}
+.brand-mark figcaption {font-size:12px;color:var(--dim);margin:0}
+@media(max-width:840px) {
+  .studio-gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand-workspace {grid-template-columns:minmax(0,1fr);gap:14px}
+  .brand-rail {border-right:0;padding:0}
+  .brand-projects {display:flex;flex-wrap:wrap}
+  .studio-desk {grid-template-columns:minmax(0,1fr);gap:20px}
+  .project-tabs {display:flex;flex-wrap:wrap}
+  .project-tabs button {width:auto;min-height:47px;grid-template-columns:27px minmax(0,1fr)}
+  .project-tabs button img {width:27px;height:27px}
+}
+@media(max-width:650px) {
+  main.studio {padding:19px 14px 20px}
+  .studio-head {align-items:start;margin-bottom:13px}
+  .studio-head h1 {padding:7px 0}
+  .studio-nav a {padding:7px 6px}
+  .brand-content {grid-template-columns:minmax(0,1fr);gap:18px}
+  .studio-gallery {grid-template-columns:minmax(0,1fr);gap:20px}
+  .studio-gallery-featured .studio-gallery-art {min-height:96px}
+  .studio-gallery-featured .studio-gallery-art img {width:80px;height:80px}
+  .project-tabs button {font-size:12px;padding:4px 7px;column-gap:6px}
+  .studio-tab-stage {font-size:10px}
+  .studio-project:has(.studio-decision:not([hidden])) {display:block}
+  .studio-decision {padding:14px 0 8px}
+  .studio-project .canvas,.studio-project:has(.studio-decision:not([hidden])) > .preview-grid .canvas {min-height:140px}
+  .studio-project .canvas img {max-width:100%;max-height:100%}
+  .studio-project .icon-canvas {min-height:70px}
+}
+</style>
+</head>
+<body>
+<main class="studio">
+<header class="studio-head">
+  <h1>Logo 评审</h1>
+  <nav class="studio-nav" aria-label="主导航"><a href="#overview">方案总览</a><a href="#brand">品牌配置</a></nav>
+</header>
+<section class="studio-overview" id="studio-overview" aria-labelledby="studio-overview-title">
+  <h2 id="studio-overview-title" tabindex="-1">设计总览</h2>
+  <div class="studio-gallery" id="studio-gallery"></div>
+</section>
+<section class="brand-workspace" id="studio-brand" aria-labelledby="brand-title" hidden>
+  <aside class="brand-rail"><h2>项目</h2><div id="brand-projects" class="brand-projects" role="group" aria-label="选择项目"></div></aside>
+  <div class="brand-content">
+    <header class="brand-title"><h2 id="brand-title" tabindex="-1"></h2></header>
+    <div class="brand-fields">
+      <div class="brand-field">
+        <label for="brand-logo">Logo</label><select id="brand-logo" name="logo"></select>
+      </div>
+      <div class="brand-field">
+        <label for="brand-color">主题色</label>
+        <div class="brand-input-row"><input type="color" id="brand-color" class="brand-color-picker"><input type="text" id="brand-hex" class="brand-hex" aria-label="十六进制主题色" aria-describedby="brand-color-error" spellcheck="false" autocomplete="off" maxlength="7"></div>
+        <p id="brand-color-error" class="brand-error" hidden>输入 # 加六位颜色值，例如 #27614B。</p>
+      </div>
+      <fieldset class="brand-field">
+        <legend>风格</legend>
+        <div class="brand-style-options">
+          <label><input type="radio" name="brand-style" value="clean">清爽</label>
+          <label><input type="radio" name="brand-style" value="soft">柔和</label>
+          <label><input type="radio" name="brand-style" value="sharp">利落</label>
+        </div>
+      </fieldset>
+      <div class="brand-actions" id="brand-actions"></div>
+      <p class="brand-status" id="brand-status" role="status"></p>
+    </div>
+    <section class="brand-preview" aria-labelledby="brand-preview-heading">
+      <h3 id="brand-preview-heading">实时预览</h3>
+      <div id="brand-sample" class="brand-sample">
+        <div class="brand-sample-header"><div class="brand-sample-identity"><img id="brand-logo-navigation" alt="" hidden><span data-brand-name></span></div><span class="brand-sample-tab">概览</span></div>
+        <span class="brand-sample-name" data-brand-name></span>
+        <div class="brand-example-actions"><span class="brand-example-action">开始使用</span><span class="brand-example-link">查看详情</span></div>
+      </div>
+      <div class="brand-marks" id="brand-marks" hidden>
+        <figure class="brand-mark"><div><img id="brand-logo-light" alt=""></div><figcaption>浅底 Logo</figcaption></figure>
+        <figure class="brand-mark brand-mark-dark"><div><img id="brand-logo-dark" alt=""></div><figcaption>深底 Logo</figcaption></figure>
+      </div>
+    </section>
+  </div>
+</section>
+<nav class="studio-path" aria-label="返回总览" hidden><a href="#overview">← 返回方案总览</a></nav>
+<section class="studio-shape-detail" id="studio-shape-detail" hidden></section>
+<div class="studio-desk" hidden>
+<aside class="project-menu" aria-label="项目菜单"><p class="studio-menu-label">切换应用项目</p><div class="project-menu-frame">
+  <div class="project-selection" id="project-selection" aria-hidden="true"></div>
+  <nav class="project-tabs" id="project-tabs" role="tablist" aria-label="评审项目"></nav>
+</div></aside>
+<section class="studio-workspace" aria-label="标识对照">
+  <div class="studio-toolbar">
+    <div class="studio-control" role="group" aria-label="预览背景">
+      <span>背景</span><button type="button" data-background="light">浅底</button>
+      <button type="button" data-background="dark">深底</button><button type="button" data-background="checker">棋盘</button>
+    </div>
+    <div class="studio-control" role="group" aria-label="预览尺寸">
+      <span>尺寸</span><button type="button" data-size="24">24px</button><button type="button" data-size="32">32px</button>
+      <button type="button" data-size="64">64px</button><button type="button" data-size="128">128px</button>
+    </div>
+  </div>
+  <div id="projects"></div>
+</section>
+</div>
+<noscript><p>启用 JavaScript 后即可浏览方案和详情。</p></noscript>
+<footer class="studio-footer"><details><summary>离线文件与预览说明</summary><p>$limitation</p><div class="actions" id="downloads"></div></details></footer>
+</main>
+<script>$script</script>
+</body>
+</html>
