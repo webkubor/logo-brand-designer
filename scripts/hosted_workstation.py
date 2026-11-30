@@ -15,7 +15,7 @@ from workstation import STEPS, required
 
 API = "https://manager.museav.top/api/logo-design"
 TOKEN_ENV = "MUSEAV_LOGO_AGENT_TOKEN"
-USER_AGENT = "logo-brand-designer/0.10.0"
+USER_AGENT = "logo-brand-designer/0.10.1"
 
 
 class RejectRedirects(HTTPRedirectHandler):
