@@ -1,12 +1,25 @@
-# Logo Brand Designer
+<h1 align="center"><img src="https://cdn.jsdelivr.net/gh/webkubor/free-imgbed@main/logo-brand-designer/mark-v3.svg" width="40" height="40" align="absmiddle" alt=""> Logo Brand Designer</h1>
 
-**从黑白轮廓到透明底 SVG，和你的 AI 助手一起把 Logo 做出来。**
+<p align="center"><strong>简体中文</strong> / <a href="README.en.md">English</a></p>
 
-这是给 Codex、Claude Code 等 AI 助手使用的设计技能。适合给新产品设计 Logo、更新旧标识，或把现有标识适配到插件侧栏和浏览器标签。
+<p align="center">给 Codex、Claude Code 等 AI 助手的开源品牌标识设计技能：从黑白轮廓、配色评审到透明底 1:1 SVG 与应用图标。</p>
 
-[![Release](https://img.shields.io/github/v/release/webkubor/logo-brand-designer)](https://github.com/webkubor/logo-brand-designer/releases/latest) [![Tests](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml) [![License](https://img.shields.io/github/license/webkubor/logo-brand-designer)](LICENSE) [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-57348d)](https://webkubor.github.io/logo-brand-designer/)
+<p align="center">
+  <a href="https://github.com/webkubor/logo-brand-designer/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/webkubor/logo-brand-designer?style=flat"></a>
+  <a href="https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml?query=branch%3Amain"><img alt="main 分支测试状态" src="https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/webkubor/logo-brand-designer?style=flat"></a>
+  <a href="https://webkubor.github.io/logo-brand-designer/"><img alt="作品展台" src="https://img.shields.io/badge/Website-GitHub%20Pages-57348d?style=flat"></a>
+</p>
 
-[Logo 工作台](https://museav.top/logo-workstation) · [MUSE AV 生态](https://museav.top/ecosystem) · [更新记录](CHANGELOG.md) · [English](README.en.md)
+<p align="center">
+  <strong><a href="#开始设计">下载 / 安装</a></strong> · <a href="https://museav.top/logo-workstation">Logo 工作台</a> · <a href="https://webkubor.github.io/logo-brand-designer/#cases">作品墙</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="LICENSE">MIT</a>
+</p>
+
+[![四阶段品牌标识评审展板：黑白轮廓探索与候选对比](assets/quality-reference/shape-exploration.png)](https://webkubor.github.io/logo-brand-designer/#cases)
+
+## 解决什么问题
+
+直接让 AI 生成项目 Logo，通常会得到渐变圆角方底板、星芒圆环这类通用图形，或是换台机器就走样的系统字体字标。`logo-brand-designer` 把专业品牌设计流程固化为可执行的 Agent Skill：先过「一个想法 / 换名测试 / 记忆点」三问与黑白剪影评审，再核对深浅底与 16px/32px 小尺寸表现，最后交付可复现的透明底 SVG 与实装截图。目前已实装并公开展示在下方作品墙中的项目包括 Kyvault、NativeCrew、Scorecard、SuperCLI 等 16 个开源与独立产品。
 
 ## 开始设计
 

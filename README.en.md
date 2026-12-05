@@ -1,12 +1,25 @@
-# Logo Brand Designer
+<h1 align="center"><img src="https://cdn.jsdelivr.net/gh/webkubor/free-imgbed@main/logo-brand-designer/mark-v3.svg" width="40" height="40" align="absmiddle" alt=""> Logo Brand Designer</h1>
 
-**Design a logo with your AI assistant, from monochrome sketches to a transparent SVG.**
+<p align="center"><a href="README.md">简体中文</a> / <strong>English</strong></p>
 
-A design skill for Codex, Claude Code, and other compatible assistants. Use it to create a product mark, revisit an existing identity, or adapt a mark to a plugin sidebar or browser tab.
+<p align="center">An open-source logo skill for Codex and Claude Code: pick monochrome shapes, review palettes, and ship transparent 1:1 SVGs.</p>
 
-[![Release](https://img.shields.io/github/v/release/webkubor/logo-brand-designer)](https://github.com/webkubor/logo-brand-designer/releases/latest) [![Tests](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml) [![License](https://img.shields.io/github/license/webkubor/logo-brand-designer)](LICENSE) [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-57348d)](https://webkubor.github.io/logo-brand-designer/)
+<p align="center">
+  <a href="https://github.com/webkubor/logo-brand-designer/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/webkubor/logo-brand-designer?style=flat"></a>
+  <a href="https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml?query=branch%3Amain"><img alt="Tests on main" src="https://github.com/webkubor/logo-brand-designer/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/webkubor/logo-brand-designer?style=flat"></a>
+  <a href="https://webkubor.github.io/logo-brand-designer/en/"><img alt="Website" src="https://img.shields.io/badge/Website-GitHub%20Pages-57348d?style=flat"></a>
+</p>
 
-[Logo Workstation](https://museav.top/logo-workstation) · [MUSE AV ecosystem](https://museav.top/ecosystem) · [Changelog](CHANGELOG.md) · [中文](README.md)
+<p align="center">
+  <strong><a href="#quick-start">Download / Install</a></strong> · <a href="https://museav.top/logo-workstation">Logo Workstation</a> · <a href="https://webkubor.github.io/logo-brand-designer/en/#cases">Showcase</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">MIT</a>
+</p>
+
+[![Four-stage monochrome shape exploration and candidate review board](assets/quality-reference/shape-exploration.png)](https://webkubor.github.io/logo-brand-designer/en/#cases)
+
+## Why this skill
+
+Prompting an AI assistant directly for a logo usually produces generic rounded-square icons, orbits, or wordmarks tied to missing system fonts. `logo-brand-designer` enforces a structured brand workflow: validate a distinct monochrome silhouette first, compare palettes on real light/dark surfaces at 16px–32px sizes, and deliver transparent outline-path SVGs backed by review evidence across 16 live products in the gallery below.
 
 ## Quick start
 
