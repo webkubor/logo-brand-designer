@@ -1,86 +1,163 @@
 {
+  "wk": {
+    "name": "WK",
+    "local": "gallery/wk.png",
+    "url": "https://webkubor.online/",
+    "source": "个人博客 /brand/avatar-icon.png",
+    "label": "WK"
+  },
+  "lite-browser": {
+    "name": "Lite Browser",
+    "asset": "projects/lite-browser/app-preview.png",
+    "url": "https://github.com/webkubor/lite-browser",
+    "source": "图床现役桌面图标预览",
+    "label": "Lite"
+  },
   "kyvault": {
-    "asset": "kyvault/app-preview.png",
+    "asset": "projects/kyvault/app-preview.png",
     "url": "https://webkubor.github.io/kyvault/",
-    "source": "与本机 Ky 0.3.8 安装包 256px 图标逐像素一致"
+    "source": "与本机 Ky 0.3.8 安装包 256px 图标逐像素一致",
+    "label": "Ky",
+    "name": "Kyvault"
+  },
+  "wicket": {
+    "name": "Wicket",
+    "local": "gallery/wicket.png",
+    "url": "https://wicket.webkubor.online/",
+    "source": "Wicket 公开仓库 desktop/src-tauri/icons/128x128.png",
+    "label": "Wicket"
   },
   "nativecrew": {
-    "asset": "nativecrew/logo.svg",
-    "url": "https://github.com/webkubor/nativecrew",
-    "source": "项目 icon.svg，图床只调整画布留白"
+    "name": "NativeCrew",
+    "local": "nativecrew.svg",
+    "source": "公开展台已归档的 NativeCrew 标识",
+    "label": "NativeCrew"
   },
-  "xianling-music": {
-    "asset": "xianling-music/logo-light.svg",
-    "name": "仙灵music",
-    "url": "https://music.museav.top/",
-    "source": "官网 xianling-music-light.svg，图床只调整画布留白"
+  "museav-ai": {
+    "name": "MUSE AV",
+    "asset": "projects/museav-ai/logo.svg",
+    "url": "https://www.museav.top/",
+    "source": "图床已发布的 MUSE AV 标识",
+    "label": "MUSE AV"
   },
   "chat-mood-gen": {
-    "asset": "chat-mood-gen/mark-v4.svg",
+    "asset": "projects/chat-mood-gen/mark-v4.svg",
     "url": "https://wechat.webkubor.online/",
-    "source": "官网 /logo.svg 与图床文件一致"
+    "source": "官网 /logo.svg 与图床文件一致",
+    "label": "Chat Mood",
+    "name": "Chat Mood Gen"
   },
-  "wallpaper-generator": {
-    "asset": "wallpaper-generator/mark-v4.svg",
-    "name": "氛围壁纸工坊",
-    "url": "https://wallpaper.webkubor.online/",
-    "source": "官网 /brand-mark.svg 与图床文件一致"
+  "xianling-music": {
+    "asset": "projects/xianling-music/logo-light.svg",
+    "name": "仙灵音乐",
+    "url": "https://music.museav.top/",
+    "source": "官网 xianling-music-light.svg，图床只调整画布留白",
+    "label": "仙灵音乐"
   },
-  "claude-usage-statusline": {
-    "asset": "claude-usage-statusline/mark-v3.svg",
-    "url": "https://github.com/webkubor/claude-usage-statusline",
-    "source": "项目 README 首图引用同一图床素材"
+  "bloom": {
+    "name": "Bloom",
+    "local": "gallery/bloom.svg",
+    "url": "https://github.com/webkubor/dsh-bloom-theme",
+    "source": "个人博客 /brand/usage/bloom.svg",
+    "label": "Bloom"
+  },
+  "hot-rank": {
+    "name": "GitHub Hot Rank",
+    "local": "gallery/hot-rank.svg",
+    "url": "https://hotrank.webkubor.online/",
+    "source": "个人博客 /brand/usage/github-hot-rank.svg",
+    "label": "Hot Rank"
   },
   "facet": {
-    "asset": "facet/mark-v3.svg",
-    "url": "https://github.com/webkubor/facet",
-    "source": "项目 README 首图引用同一图床素材"
+    "asset": "projects/facet/mark-v3.svg",
+    "source": "图床已发布的 Facet 标识，保留原图供放大查看",
+    "label": "Facet"
   },
-  "fovea": {
-    "asset": "fovea/logo.svg",
-    "url": "https://github.com/webkubor/fovea",
-    "source": "正式品牌文件 brand/assets/mark.svg，图床只调整画布留白"
+  "voxflow": {
+    "name": "VoxFlow",
+    "asset": "projects/voxflow/mark-v3.svg",
+    "url": "https://github.com/xianling-music/voxflow",
+    "source": "图床现役声流标识",
+    "label": "VoxFlow"
   },
-  "gham": {
-    "asset": "gham/favicon-v1.svg",
-    "imageUrl": "https://img.webkubor.online/brand/gham/favicon.svg",
-    "url": "https://gham.webkubor.online/",
-    "source": "官网浏览器标签使用同一烟紫色标识"
-  },
-  "free-imgbed": {
-    "asset": "free-imgbed/mark-v3.svg",
-    "url": "https://github.com/webkubor/free-imgbed",
-    "source": "项目 README 首图引用同一图床素材"
-  },
-  "harnessweight": {
-    "asset": "harnessweight/logo.svg",
-    "url": "https://github.com/webkubor/harnessweight",
-    "source": "项目 README 使用 brand/assets/lens.svg，与图床标识同形"
+  "wallpaper-generator": {
+    "asset": "projects/wallpaper-generator/mark-v4.svg",
+    "name": "氛围壁纸工坊",
+    "url": "https://wallpaper.webkubor.online/",
+    "source": "官网 /brand-mark.svg 与图床文件一致",
+    "label": "Wallpaper"
   },
   "muse-tv": {
-    "asset": "muse-tv/mark-v4.svg",
+    "asset": "projects/muse-tv/mark-v4.svg",
     "name": "Muse TV",
     "url": "https://museav-ai.github.io/muse-tv/",
-    "source": "官网页眉和桌面 1.9.1 侧栏使用同一份磨砂银标志，Dock 使用同一标志配冷光底板"
+    "source": "官网页眉和桌面 1.9.1 侧栏使用同一份磨砂银标志，Dock 使用同一标志配冷光底板",
+    "label": "Muse TV"
   },
   "scorecard": {
-    "asset": "scorecard/mark-v4.svg",
+    "asset": "projects/scorecard/mark-v4.svg",
     "url": "https://scorecard.supercli.site/",
-    "source": "正式站顶栏、报告与分享图均使用同一份 T3 SVG，图床母版与官网逐字节一致"
+    "source": "正式站顶栏、报告与分享图均使用同一份 T3 SVG，图床母版与官网逐字节一致",
+    "label": "Scorecard"
+  },
+  "gham": {
+    "asset": "projects/gham/favicon-v1.svg",
+    "source": "官网浏览器标签使用同一烟紫色标识",
+    "label": "GHAM"
+  },
+  "free-imgbed": {
+    "asset": "projects/free-imgbed/mark-v3.svg",
+    "url": "https://github.com/webkubor/free-imgbed",
+    "source": "项目 README 首图引用同一图床素材",
+    "label": "Imgbed",
+    "name": "free-imgbed"
+  },
+  "fovea": {
+    "asset": "projects/fovea/logo.svg",
+    "url": "https://github.com/webkubor/fovea",
+    "source": "正式品牌文件 brand/assets/mark.svg，图床只调整画布留白",
+    "label": "Fovea"
   },
   "supercli": {
-    "asset": "supercli/mark-v3.svg",
+    "asset": "projects/supercli/mark-v3.svg",
     "url": "https://github.com/supercli-site/supercli",
-    "source": "项目 README 首图引用同一图床素材"
-  },
-  "vite-plugin-agent-eyes": {
-    "asset": "vite-plugin-agent-eyes/mark-v3.svg",
-    "url": "https://github.com/webkubor/vite-plugin-agent-eyes",
-    "source": "项目 README 首图引用同一图床素材"
+    "source": "项目 README 首图引用同一图床素材",
+    "label": "SuperCLI",
+    "darkAsset": "projects/supercli/mark-v3-dark.svg"
   },
   "xiaobai-kanban": {
-    "asset": "xiaobai-kanban/logo.svg",
+    "asset": "projects/xiaobai-kanban/logo.svg",
     "url": "https://xiaobai.supercli.site/",
-    "source": "官网 /favicon.svg，图床只调整画布留白"
+    "source": "官网 /favicon.svg，图床只调整画布留白",
+    "label": "小白看板"
+  },
+  "claude-usage-statusline": {
+    "asset": "projects/claude-usage-statusline/mark-v3.svg",
+    "url": "https://github.com/webkubor/claude-usage-statusline",
+    "source": "项目 README 首图引用同一图床素材",
+    "label": "Statusline",
+    "name": "Claude Usage Statusline",
+    "darkAsset": "projects/claude-usage-statusline/mark-v3-dark.svg"
+  },
+  "harnessweight": {
+    "asset": "projects/harnessweight/logo.svg",
+    "url": "https://github.com/webkubor/harnessweight",
+    "source": "项目 README 使用 brand/assets/lens.svg，与图床标识同形",
+    "label": "Harness",
+    "name": "HarnessWeight"
+  },
+  "vite-plugin-agent-eyes": {
+    "asset": "projects/vite-plugin-agent-eyes/mark-v3.svg",
+    "url": "https://github.com/webkubor/vite-plugin-agent-eyes",
+    "source": "项目 README 首图引用同一图床素材",
+    "label": "Agent Eyes",
+    "name": "Vite Plugin Agent Eyes"
+  },
+  "logo-brand-designer": {
+    "name": "Logo Brand Designer",
+    "local": "gallery/logo-brand-designer.svg",
+    "url": "https://webkubor.github.io/logo-brand-designer/",
+    "source": "本仓 README 当前使用的技能标识",
+    "label": "Logo Skill"
   }
 }

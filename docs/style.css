@@ -92,6 +92,7 @@ input{min-height:41px;color:var(--ink);background:white;border:1px solid #d8d0dc
 }
 .logo-tile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   min-width: 0;
   text-align: center;
@@ -106,7 +107,7 @@ input{min-height:41px;color:var(--ink);background:white;border:1px solid #d8d0dc
 .logo-tile:hover { border-color: var(--accent); }
 .logo-tile-mark { display: grid; place-items: center; aspect-ratio: 1; }
 .logo-tile--dark .logo-tile-mark { background: #2b2a27; }
-.logo-tile-name { padding: 7px; font-size: 13px; overflow-wrap: anywhere; }
+.logo-tile-name { text-wrap: balance; padding: 7px; font-size: 13px; overflow-wrap: anywhere; }
 .logo-tile img {
   display: block;
   width: min(68%, 106px);

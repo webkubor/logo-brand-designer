@@ -1,7 +1,7 @@
 ---
 name: logo-brand-designer
 description: "为项目设计或完善品牌标识，交付 design token、理念、透明底 1:1 SVG、离线评审页与真实截图。用于做 logo、重设计、沿用既有 token、主题适配、品牌色核对、logo 验收及保留可复用评审流程；也用于已有定稿 logo 后派生应用图标（侧栏、插件列表、favicon 等宿主槽位）。优先遵循用户输入，核实来源，实际渲染深浅背景的 32px 版本；拒绝平台通用几何图形，候选须过「一个想法/换名测试/记忆点」门槛，交付前必须经视觉模型审核。触发词: logo, 品牌标识, 标识设计, 品牌色, 配色核对, 应用图标, 派生图标, 侧栏图标, 深色侧栏, favicon, 评审页, brand identity"
-version: 0.10.1
+version: 0.10.2
 license: MIT
 author: webkubor
 category: design
@@ -18,6 +18,35 @@ url: https://github.com/webkubor/logo-brand-designer
 先明确本次任务是新建品牌、升级现役标识，还是从定稿派生宿主图标。按[分阶段设计与验收](references/design-workflow.md)执行：产品与使用场景 → 黑白形态 → 配色 → 质感 → 整体风格 → 实装验收。只执行用户授权的阶段。按需选看[视觉质量基准](references/visual-quality-bar.md)，提取可验证的视觉原则并结合当前产品试验。
 
 ## 从已实装案例复盘
+
+<!-- logo-wall:start -->
+<p align="center">
+<a href="https://webkubor.online/"><img src="docs/assets/gallery/wk.png" width="54" alt="WK"></a>
+<a href="https://github.com/webkubor/lite-browser"><img src="docs/assets/gallery/lite-browser.png" width="54" alt="Lite Browser"></a>
+<a href="https://webkubor.github.io/kyvault/"><img src="docs/assets/gallery/kyvault.png" width="54" alt="Kyvault"></a>
+<a href="https://wicket.webkubor.online/"><img src="docs/assets/gallery/wicket.png" width="54" alt="Wicket"></a>
+<a href="docs/assets/nativecrew.svg"><img src="docs/assets/nativecrew.svg" width="54" alt="NativeCrew"></a>
+<a href="https://www.museav.top/"><img src="docs/assets/gallery/museav-ai.svg" width="54" alt="MUSE AV"></a>
+<a href="https://wechat.webkubor.online/"><img src="docs/assets/gallery/chat-mood-gen.svg" width="54" alt="Chat Mood Gen"></a>
+<a href="https://music.museav.top/"><img src="docs/assets/gallery/xianling-music.svg" width="54" alt="仙灵音乐"></a>
+<a href="https://github.com/webkubor/dsh-bloom-theme"><img src="docs/assets/gallery/bloom.svg" width="54" alt="Bloom"></a>
+<a href="https://hotrank.webkubor.online/"><img src="docs/assets/gallery/hot-rank.svg" width="54" alt="GitHub Hot Rank"></a>
+<a href="docs/assets/gallery/facet.svg"><img src="docs/assets/gallery/facet.svg" width="54" alt="Facet"></a>
+<a href="https://github.com/xianling-music/voxflow"><img src="docs/assets/gallery/voxflow.svg" width="54" alt="VoxFlow"></a>
+<a href="https://wallpaper.webkubor.online/"><img src="docs/assets/gallery/wallpaper-generator.svg" width="54" alt="氛围壁纸工坊"></a>
+<a href="https://museav-ai.github.io/muse-tv/"><img src="docs/assets/gallery/muse-tv.svg" width="54" alt="Muse TV"></a>
+<a href="https://scorecard.supercli.site/"><img src="docs/assets/gallery/scorecard.svg" width="54" alt="Scorecard"></a>
+<a href="docs/assets/gallery/gham.svg"><img src="docs/assets/gallery/gham.svg" width="54" alt="GHAM"></a>
+<a href="https://github.com/webkubor/free-imgbed"><img src="docs/assets/gallery/free-imgbed.svg" width="54" alt="free-imgbed"></a>
+<a href="https://github.com/webkubor/fovea"><img src="docs/assets/gallery/fovea.svg" width="54" alt="Fovea"></a>
+<a href="https://github.com/supercli-site/supercli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/supercli-dark.svg"><img src="docs/assets/gallery/supercli.svg" width="54" alt="SuperCLI"></picture></a>
+<a href="https://xiaobai.supercli.site/"><img src="docs/assets/gallery/xiaobai-kanban.svg" width="54" alt="小白看板"></a>
+<a href="https://github.com/webkubor/claude-usage-statusline"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/claude-usage-statusline-dark.svg"><img src="docs/assets/gallery/claude-usage-statusline.svg" width="54" alt="Claude Usage Statusline"></picture></a>
+<a href="https://github.com/webkubor/harnessweight"><img src="docs/assets/gallery/harnessweight.svg" width="54" alt="HarnessWeight"></a>
+<a href="https://github.com/webkubor/vite-plugin-agent-eyes"><img src="docs/assets/gallery/vite-plugin-agent-eyes.svg" width="54" alt="Vite Plugin Agent Eyes"></a>
+<a href="https://webkubor.github.io/logo-brand-designer/"><img src="docs/assets/gallery/logo-brand-designer.svg" width="54" alt="Logo Brand Designer"></a>
+</p>
+<!-- logo-wall:end -->
 
 通过[分阶段设计与验收](references/design-workflow.md)复盘 Chat Mood Gen、Scorecard 和 Muse TV 的配色、质感与实际槽位。设计候选和评审记录留在对应任务的工作台。作品墙记录实装验收通过后获准公开的标识。上线与归档可参考下文的 [GHAM 案例](#实装案例gham)。
 
@@ -244,4 +273,4 @@ python3 "$SKILL_DIR/scripts/build_review.py" --manifest "$DELIVERY_DIR/manifest.
 
 ### 实装案例：GHAM
 
-用户定稿烟紫斜梁 H（`#C9B6EE`）。发布后核对匿名登录页、登录后侧栏和 Chrome 16/32 像素标签图标。图床归档的透明标识和带底标签图标均与生产文件逐字节一致。中英文作品墙各一张 GHAM 卡，使用现役标签图标，实点进入 GHAM 官网。[官网](https://gham.webkubor.online/) · [透明标识](https://img.webkubor.online/brand/gham/logo.svg) · [标签图标](https://img.webkubor.online/brand/gham/favicon.svg) · [作品墙](https://webkubor.github.io/logo-brand-designer/#cases)
+用户定稿烟紫斜梁 H（`#C9B6EE`）。发布后核对匿名登录页、登录后侧栏和 Chrome 16/32 像素标签图标。图床归档的透明标识和带底标签图标均与生产文件逐字节一致。中英文作品墙各一张 GHAM 卡，使用现役标签图标，可查看归档原图。[透明标识](https://img.webkubor.online/brand/gham/logo.svg) · [标签图标](docs/assets/gallery/gham.svg) · [作品墙](https://webkubor.github.io/logo-brand-designer/#cases)

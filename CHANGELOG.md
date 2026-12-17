@@ -1,5 +1,27 @@
 # 更新记录
 
+## [0.10.2] - 2026-12-18
+
+### 新增特性
+
+作品墙新增 WK、Lite Browser、Wicket、MUSE AV、Bloom、GitHub Hot Rank、VoxFlow 和 Logo Brand Designer，共 24 个案例。
+
+### 体验与性能优化
+
+中英文 README 把作品放到安装说明前。技能包自带标识，离线也能查看。
+
+### 缺陷修复
+
+修复图床迁移后 14 张作品图失效的问题。项目地址不可用时，点击作品可查看归档原图。
+
+### 破坏性变更与迁移
+
+现有评审记录和工作台配置无需迁移。
+
+### 安装与升级
+
+下载并导入 [logo-brand-designer-0.10.2.skill](https://github.com/webkubor/logo-brand-designer/releases/download/v0.10.2/logo-brand-designer-0.10.2.skill)。
+
 ## [0.10.1] - 2026-11-30
 
 ### 新增特性
