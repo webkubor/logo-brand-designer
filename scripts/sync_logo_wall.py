@@ -91,22 +91,15 @@ def block(marks, page):
                 f'<span class="logo-tile-mark"><img src="{asset}" width="120" height="120" loading="lazy" alt=""></span>'
                 f'<span class="logo-tile-name">{caption}</span></a>')
             continue
-        size = 54 if page == "SKILL.md" else 90
+        size = 54 if page == "SKILL.md" else 100
         image = f'<img src="{asset}" width="{size}" alt="{name}">'
         if "darkAsset" in mark:
             dark = asset.replace(".svg", "-dark.svg")
             image = f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">{image}</picture>'
-        if page == "SKILL.md":
-            tiles.append(f'<a href="{url}">{image}</a>')
-        else:
-            tiles.append(f'    <td align="center" width="25%"><a href="{url}" title="{name}">'
-                         f'{image}<br><sub>{label}</sub></a></td>')
+        tiles.append(f'<a href="{url}" title="{name}">{image}</a>')
     if website:
         return '<div class="logo-wall">\n' + "\n".join(tiles) + "\n</div>"
-    if page == "SKILL.md":
-        return '<p align="center">\n' + "\n".join(tiles) + "\n</p>"
-    rows = ["  <tr>\n" + "\n".join(tiles[i:i + 4]) + "\n  </tr>" for i in range(0, len(tiles), 4)]
-    return '<table width="100%">\n' + "\n".join(rows) + "\n</table>"
+    return '<p align="center">\n' + "\n".join(tiles) + "\n</p>"
 
 
 def main():

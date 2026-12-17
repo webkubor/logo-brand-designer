@@ -45,7 +45,8 @@
     "url": "https://wechat.webkubor.online/",
     "source": "官网 /logo.svg 与图床文件一致",
     "label": "Chat Mood",
-    "name": "Chat Mood Gen"
+    "name": "Chat Mood Gen",
+    "darkAsset": "projects/chat-mood-gen/mark-v4-dark.svg"
   },
   "xianling-music": {
     "asset": "projects/xianling-music/logo-light.svg",
@@ -71,14 +72,16 @@
   "facet": {
     "asset": "projects/facet/mark-v3.svg",
     "source": "图床已发布的 Facet 标识，保留原图供放大查看",
-    "label": "Facet"
+    "label": "Facet",
+    "darkAsset": "projects/facet/mark-v3-dark.svg"
   },
   "voxflow": {
     "name": "VoxFlow",
     "asset": "projects/voxflow/mark-v3.svg",
     "url": "https://github.com/xianling-music/voxflow",
     "source": "图床现役声流标识",
-    "label": "VoxFlow"
+    "label": "VoxFlow",
+    "darkAsset": "projects/voxflow/mark-v3-dark.svg"
   },
   "wallpaper-generator": {
     "asset": "projects/wallpaper-generator/mark-v4.svg",
@@ -116,7 +119,8 @@
     "asset": "projects/fovea/logo.svg",
     "url": "https://github.com/webkubor/fovea",
     "source": "正式品牌文件 brand/assets/mark.svg，图床只调整画布留白",
-    "label": "Fovea"
+    "label": "Fovea",
+    "darkAsset": "projects/fovea/logo-dark.svg"
   },
   "supercli": {
     "asset": "projects/supercli/mark-v3.svg",
@@ -129,7 +133,8 @@
     "asset": "projects/xiaobai-kanban/logo.svg",
     "url": "https://xiaobai.supercli.site/",
     "source": "官网 /favicon.svg，图床只调整画布留白",
-    "label": "小白看板"
+    "label": "小白看板",
+    "darkAsset": "projects/xiaobai-kanban/logo-dark.svg"
   },
   "claude-usage-statusline": {
     "asset": "projects/claude-usage-statusline/mark-v3.svg",
@@ -144,20 +149,23 @@
     "url": "https://github.com/webkubor/harnessweight",
     "source": "项目 README 使用 brand/assets/lens.svg，与图床标识同形",
     "label": "Harness",
-    "name": "HarnessWeight"
+    "name": "HarnessWeight",
+    "darkAsset": "projects/harnessweight/logo-dark.svg"
   },
   "vite-plugin-agent-eyes": {
     "asset": "projects/vite-plugin-agent-eyes/mark-v3.svg",
     "url": "https://github.com/webkubor/vite-plugin-agent-eyes",
     "source": "项目 README 首图引用同一图床素材",
     "label": "Agent Eyes",
-    "name": "Vite Plugin Agent Eyes"
+    "name": "Vite Plugin Agent Eyes",
+    "darkAsset": "projects/vite-plugin-agent-eyes/mark-v3-dark.svg"
   },
   "logo-brand-designer": {
     "name": "Logo Brand Designer",
     "local": "gallery/logo-brand-designer.svg",
     "url": "https://webkubor.github.io/logo-brand-designer/",
     "source": "本仓 README 当前使用的技能标识",
-    "label": "Logo Skill"
+    "label": "Logo Skill",
+    "darkAsset": "projects/logo-brand-designer/mark-v3-dark.svg"
   }
 }

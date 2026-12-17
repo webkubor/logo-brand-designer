@@ -21,30 +21,30 @@ url: https://github.com/webkubor/logo-brand-designer
 
 <!-- logo-wall:start -->
 <p align="center">
-<a href="https://webkubor.online/"><img src="docs/assets/gallery/wk.png" width="54" alt="WK"></a>
-<a href="https://github.com/webkubor/lite-browser"><img src="docs/assets/gallery/lite-browser.png" width="54" alt="Lite Browser"></a>
-<a href="https://webkubor.github.io/kyvault/"><img src="docs/assets/gallery/kyvault.png" width="54" alt="Kyvault"></a>
-<a href="https://wicket.webkubor.online/"><img src="docs/assets/gallery/wicket.png" width="54" alt="Wicket"></a>
-<a href="docs/assets/nativecrew.svg"><img src="docs/assets/nativecrew.svg" width="54" alt="NativeCrew"></a>
-<a href="https://www.museav.top/"><img src="docs/assets/gallery/museav-ai.svg" width="54" alt="MUSE AV"></a>
-<a href="https://wechat.webkubor.online/"><img src="docs/assets/gallery/chat-mood-gen.svg" width="54" alt="Chat Mood Gen"></a>
-<a href="https://music.museav.top/"><img src="docs/assets/gallery/xianling-music.svg" width="54" alt="仙灵音乐"></a>
-<a href="https://github.com/webkubor/dsh-bloom-theme"><img src="docs/assets/gallery/bloom.svg" width="54" alt="Bloom"></a>
-<a href="https://hotrank.webkubor.online/"><img src="docs/assets/gallery/hot-rank.svg" width="54" alt="GitHub Hot Rank"></a>
-<a href="docs/assets/gallery/facet.svg"><img src="docs/assets/gallery/facet.svg" width="54" alt="Facet"></a>
-<a href="https://github.com/xianling-music/voxflow"><img src="docs/assets/gallery/voxflow.svg" width="54" alt="VoxFlow"></a>
-<a href="https://wallpaper.webkubor.online/"><img src="docs/assets/gallery/wallpaper-generator.svg" width="54" alt="氛围壁纸工坊"></a>
-<a href="https://museav-ai.github.io/muse-tv/"><img src="docs/assets/gallery/muse-tv.svg" width="54" alt="Muse TV"></a>
-<a href="https://scorecard.supercli.site/"><img src="docs/assets/gallery/scorecard.svg" width="54" alt="Scorecard"></a>
-<a href="docs/assets/gallery/gham.svg"><img src="docs/assets/gallery/gham.svg" width="54" alt="GHAM"></a>
-<a href="https://github.com/webkubor/free-imgbed"><img src="docs/assets/gallery/free-imgbed.svg" width="54" alt="free-imgbed"></a>
-<a href="https://github.com/webkubor/fovea"><img src="docs/assets/gallery/fovea.svg" width="54" alt="Fovea"></a>
-<a href="https://github.com/supercli-site/supercli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/supercli-dark.svg"><img src="docs/assets/gallery/supercli.svg" width="54" alt="SuperCLI"></picture></a>
-<a href="https://xiaobai.supercli.site/"><img src="docs/assets/gallery/xiaobai-kanban.svg" width="54" alt="小白看板"></a>
-<a href="https://github.com/webkubor/claude-usage-statusline"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/claude-usage-statusline-dark.svg"><img src="docs/assets/gallery/claude-usage-statusline.svg" width="54" alt="Claude Usage Statusline"></picture></a>
-<a href="https://github.com/webkubor/harnessweight"><img src="docs/assets/gallery/harnessweight.svg" width="54" alt="HarnessWeight"></a>
-<a href="https://github.com/webkubor/vite-plugin-agent-eyes"><img src="docs/assets/gallery/vite-plugin-agent-eyes.svg" width="54" alt="Vite Plugin Agent Eyes"></a>
-<a href="https://webkubor.github.io/logo-brand-designer/"><img src="docs/assets/gallery/logo-brand-designer.svg" width="54" alt="Logo Brand Designer"></a>
+<a href="https://webkubor.online/" title="WK"><img src="docs/assets/gallery/wk.png" width="54" alt="WK"></a>
+<a href="https://github.com/webkubor/lite-browser" title="Lite Browser"><img src="docs/assets/gallery/lite-browser.png" width="54" alt="Lite Browser"></a>
+<a href="https://webkubor.github.io/kyvault/" title="Kyvault"><img src="docs/assets/gallery/kyvault.png" width="54" alt="Kyvault"></a>
+<a href="https://wicket.webkubor.online/" title="Wicket"><img src="docs/assets/gallery/wicket.png" width="54" alt="Wicket"></a>
+<a href="docs/assets/nativecrew.svg" title="NativeCrew"><img src="docs/assets/nativecrew.svg" width="54" alt="NativeCrew"></a>
+<a href="https://www.museav.top/" title="MUSE AV"><img src="docs/assets/gallery/museav-ai.svg" width="54" alt="MUSE AV"></a>
+<a href="https://wechat.webkubor.online/" title="Chat Mood Gen"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/chat-mood-gen-dark.svg"><img src="docs/assets/gallery/chat-mood-gen.svg" width="54" alt="Chat Mood Gen"></picture></a>
+<a href="https://music.museav.top/" title="仙灵音乐"><img src="docs/assets/gallery/xianling-music.svg" width="54" alt="仙灵音乐"></a>
+<a href="https://github.com/webkubor/dsh-bloom-theme" title="Bloom"><img src="docs/assets/gallery/bloom.svg" width="54" alt="Bloom"></a>
+<a href="https://hotrank.webkubor.online/" title="GitHub Hot Rank"><img src="docs/assets/gallery/hot-rank.svg" width="54" alt="GitHub Hot Rank"></a>
+<a href="docs/assets/gallery/facet.svg" title="Facet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/facet-dark.svg"><img src="docs/assets/gallery/facet.svg" width="54" alt="Facet"></picture></a>
+<a href="https://github.com/xianling-music/voxflow" title="VoxFlow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/voxflow-dark.svg"><img src="docs/assets/gallery/voxflow.svg" width="54" alt="VoxFlow"></picture></a>
+<a href="https://wallpaper.webkubor.online/" title="氛围壁纸工坊"><img src="docs/assets/gallery/wallpaper-generator.svg" width="54" alt="氛围壁纸工坊"></a>
+<a href="https://museav-ai.github.io/muse-tv/" title="Muse TV"><img src="docs/assets/gallery/muse-tv.svg" width="54" alt="Muse TV"></a>
+<a href="https://scorecard.supercli.site/" title="Scorecard"><img src="docs/assets/gallery/scorecard.svg" width="54" alt="Scorecard"></a>
+<a href="docs/assets/gallery/gham.svg" title="GHAM"><img src="docs/assets/gallery/gham.svg" width="54" alt="GHAM"></a>
+<a href="https://github.com/webkubor/free-imgbed" title="free-imgbed"><img src="docs/assets/gallery/free-imgbed.svg" width="54" alt="free-imgbed"></a>
+<a href="https://github.com/webkubor/fovea" title="Fovea"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/fovea-dark.svg"><img src="docs/assets/gallery/fovea.svg" width="54" alt="Fovea"></picture></a>
+<a href="https://github.com/supercli-site/supercli" title="SuperCLI"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/supercli-dark.svg"><img src="docs/assets/gallery/supercli.svg" width="54" alt="SuperCLI"></picture></a>
+<a href="https://xiaobai.supercli.site/" title="小白看板"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/xiaobai-kanban-dark.svg"><img src="docs/assets/gallery/xiaobai-kanban.svg" width="54" alt="小白看板"></picture></a>
+<a href="https://github.com/webkubor/claude-usage-statusline" title="Claude Usage Statusline"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/claude-usage-statusline-dark.svg"><img src="docs/assets/gallery/claude-usage-statusline.svg" width="54" alt="Claude Usage Statusline"></picture></a>
+<a href="https://github.com/webkubor/harnessweight" title="HarnessWeight"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/harnessweight-dark.svg"><img src="docs/assets/gallery/harnessweight.svg" width="54" alt="HarnessWeight"></picture></a>
+<a href="https://github.com/webkubor/vite-plugin-agent-eyes" title="Vite Plugin Agent Eyes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/vite-plugin-agent-eyes-dark.svg"><img src="docs/assets/gallery/vite-plugin-agent-eyes.svg" width="54" alt="Vite Plugin Agent Eyes"></picture></a>
+<a href="https://webkubor.github.io/logo-brand-designer/" title="Logo Brand Designer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/logo-brand-designer-dark.svg"><img src="docs/assets/gallery/logo-brand-designer.svg" width="54" alt="Logo Brand Designer"></picture></a>
 </p>
 <!-- logo-wall:end -->
 
