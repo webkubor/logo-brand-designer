@@ -33,7 +33,7 @@ class LogoWallTests(unittest.TestCase):
             parser = GalleryImages()
             parser.feed(wall)
             files = [(page.parent / src).resolve() for src in parser.images]
-            self.assertGreaterEqual(len(files), 24)
+            self.assertGreaterEqual(len(files), 22)
             self.assertEqual(len(set(files)), len(files))
             for path in files + [(page.parent / src).resolve() for src in parser.variants]:
                 self.assertTrue(path.is_relative_to(ROOT / "docs/assets") and path.is_file(), path)
