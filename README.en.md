@@ -22,7 +22,6 @@ Select a mark to visit the project or open its archived artwork.
 <!-- logo-wall:start -->
 <p align="center">
 <a href="https://webkubor.online/" title="WK"><img src="docs/assets/gallery/wk.png" width="100" alt="WK"></a>
-<a href="https://github.com/webkubor/lite-browser" title="Lite Browser"><img src="docs/assets/gallery/lite-browser.png" width="100" alt="Lite Browser"></a>
 <a href="https://webkubor.github.io/kyvault/" title="Kyvault"><img src="docs/assets/gallery/kyvault.png" width="100" alt="Kyvault"></a>
 <a href="https://wicket.webkubor.online/" title="Wicket"><img src="docs/assets/gallery/wicket.png" width="100" alt="Wicket"></a>
 <a href="docs/assets/nativecrew.svg" title="NativeCrew"><img src="docs/assets/nativecrew.svg" width="100" alt="NativeCrew"></a>
@@ -32,7 +31,6 @@ Select a mark to visit the project or open its archived artwork.
 <a href="https://github.com/webkubor/dsh-bloom-theme" title="Bloom"><img src="docs/assets/gallery/bloom.svg" width="100" alt="Bloom"></a>
 <a href="https://hotrank.webkubor.online/" title="GitHub Hot Rank"><img src="docs/assets/gallery/hot-rank.svg" width="100" alt="GitHub Hot Rank"></a>
 <a href="docs/assets/gallery/facet.svg" title="Facet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/facet-dark.svg"><img src="docs/assets/gallery/facet.svg" width="100" alt="Facet"></picture></a>
-<a href="https://github.com/xianling-music/voxflow" title="VoxFlow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/voxflow-dark.svg"><img src="docs/assets/gallery/voxflow.svg" width="100" alt="VoxFlow"></picture></a>
 <a href="https://wallpaper.webkubor.online/" title="氛围壁纸工坊"><img src="docs/assets/gallery/wallpaper-generator.svg" width="100" alt="氛围壁纸工坊"></a>
 <a href="https://museav-ai.github.io/muse-tv/" title="Muse TV"><img src="docs/assets/gallery/muse-tv.svg" width="100" alt="Muse TV"></a>
 <a href="https://scorecard.supercli.site/" title="Scorecard"><img src="docs/assets/gallery/scorecard.svg" width="100" alt="Scorecard"></a>

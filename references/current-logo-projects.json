@@ -6,13 +6,6 @@
     "source": "个人博客 /brand/avatar-icon.png",
     "label": "WK"
   },
-  "lite-browser": {
-    "name": "Lite Browser",
-    "asset": "projects/lite-browser/app-preview.png",
-    "url": "https://github.com/webkubor/lite-browser",
-    "source": "图床现役桌面图标预览",
-    "label": "Lite"
-  },
   "kyvault": {
     "asset": "projects/kyvault/app-preview.png",
     "url": "https://webkubor.github.io/kyvault/",
@@ -74,14 +67,6 @@
     "source": "图床已发布的 Facet 标识，保留原图供放大查看",
     "label": "Facet",
     "darkAsset": "projects/facet/mark-v3-dark.svg"
-  },
-  "voxflow": {
-    "name": "VoxFlow",
-    "asset": "projects/voxflow/mark-v3.svg",
-    "url": "https://github.com/xianling-music/voxflow",
-    "source": "图床现役声流标识",
-    "label": "VoxFlow",
-    "darkAsset": "projects/voxflow/mark-v3-dark.svg"
   },
   "wallpaper-generator": {
     "asset": "projects/wallpaper-generator/mark-v4.svg",
